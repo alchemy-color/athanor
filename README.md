@@ -57,9 +57,23 @@ All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode (380–
 
 Film data: Kodak Portra 400, Gold 200, UltraMax 400 and CineStill 50D / 400D / 800T (Vision3 50D / 250D / 500T) were shot
 against the charts and the negatives digitised as camera raw with a Sony A7 IV (spectral sensitivities from Wētā
-Digital's PhysLight). Light sources, measured by the author: a Yujiled LED (~4,870 K, little energy below 410 nm) and a GE
-tungsten filament bulb (2,580 K, Ra 99.6). One Gold 200 roll was shot in direct sun, modelled as D55. Patch values
-extracted from the scans are in `data/film_patches/` (no images).
+Digital's PhysLight). One Gold 200 roll was shot in direct sun, modelled as D55. Patch values extracted from the scans
+are in `data/film_patches/` (no images).
+
+**Light sources.** Both lamps were measured by the author on 2024-02-27 (spectra in `data/illuminants/`; reports from
+BabelColor CT&A 6.0.7, IES TM-30-20 and CIE 13.3-1995):
+
+| Lamp | Used for | CCT | Duv | TM-30 Rf / Rg | Lowest hue-bin Rf | CIE Ra / R9 | TM-30 performance |
+|---|---|---|---|---|---|---|---|
+| Yujiled D50 LED | lighting the charts (most rolls) and backlighting the negative scans | 4,890 K | +0.0038 | 96 / 99 | 93 | 98 / 99 | P1 \| V- \| F1 |
+| GE tungsten filament bulb | lighting the charts (Portra 400 SG frames, CineStill 800T) | 2,580 K | +0.0004 | 99 / 100 | 99 | 100 / 99 | P1 \| V3 \| F1 |
+
+Both lamps render colour closely to their references (Rf ≥ 96, gamut index Rg ≈ 100, chroma shifts within ±3.3 %).
+The bulb is close to a Planckian radiator. The LED departs from its reference in two spectral regions: it emits
+almost nothing below about 415 nm, and its output falls below the reference above about 660 nm. Where those
+regions matter, the measured spectra are used in the simulations rather than CIE illuminants.
+
+![Light-source reports](figures/light_sources_tm30.png)
 
 ![Training coverage](figures/gamut_coverage.png)
 

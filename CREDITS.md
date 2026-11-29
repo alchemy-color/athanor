@@ -21,7 +21,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 |---|---|---|---|---|
 | HR-1 (Superchroma) and ColorChecker SG chart readings, i1Pro 3, M0 | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/charts/` |
 | Camera frames used for the image samples (S-Log3, Sony A7 IV) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed** as downsized renders: `figures/samples/`, `docs/img/` |
-| Yujiled LED and GE tungsten bulb spectra | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/illuminants/` |
+| Yujiled LED and GE tungsten bulb spectra and their TM-30 reports | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/illuminants/`, `figures/light_sources_tm30.png` |
 | Film chart shots (patch values from scanned negatives; no images) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/film_patches/` |
 | International Skin Spectra Archive (ISSA), 2,000 of 15,256 skin spectra | Lu, Wuerger et al., Sci. Data 12 (2025), doi:10.1038/s41597-025-04857-5 | https://doi.org/10.6084/m9.figshare.28228571.v4 | CC BY 4.0 | fetched (`src/fetch_public_data.py`) |
 | NIST Reference Data Set of Human Skin Reflectance (100) | NIST (Cooksey et al.) | https://catalog.data.gov/dataset/reference-data-set-of-human-skin-reflectance | NIST data, public access | fetched (link) |
