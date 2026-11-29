@@ -33,7 +33,7 @@
 <body>
 <main>
   <h1>Athanor beta 1, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -95,16 +95,22 @@ function show(s) {
 }
 const picker = document.getElementById("picker");
 SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s); picker.appendChild(b); });
+// A divider that runs into the other pushes it along (keeping a small gap), up to the frame edge.
+const GAP = 0.01;
+function setCut(k, x) {
+  if (k === 0) { x = Math.min(Math.max(x, 0), 1 - GAP); cut[0] = x; if (cut[1] < x + GAP) cut[1] = x + GAP; }
+  else { x = Math.max(Math.min(x, 1), GAP); cut[1] = x; if (cut[0] > x - GAP) cut[0] = x - GAP; }
+  layout();
+}
 function dragHandle(k) {
   H[k].addEventListener("pointerdown", e => {
     e.stopPropagation(); H[k].setPointerCapture(e.pointerId);
-    const move = ev => { const r = stage.getBoundingClientRect(); let x = (ev.clientX - r.left) / r.width;
-      x = k === 0 ? Math.min(Math.max(x, 0), cut[1] - 0.02) : Math.max(Math.min(x, 1), cut[0] + 0.02); cut[k] = x; layout(); };
+    const move = ev => { const r = stage.getBoundingClientRect(); setCut(k, (ev.clientX - r.left) / r.width); };
     const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); };
     H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up);
   });
   H[k].addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0; if (!d) return;
-    cut[k] = k === 0 ? Math.min(Math.max(cut[k] + d, 0), cut[1] - 0.02) : Math.max(Math.min(cut[k] + d, 1), cut[0] + 0.02); layout(); e.preventDefault(); });
+    setCut(k, cut[k] + d); e.preventDefault(); });
 }
 dragHandle(0); dragHandle(1);
 function zoomAt(f, cx, cy) { const nz = Math.min(8, Math.max(1, zoom * f)); pan[0] = cx - (cx - pan[0]) * nz / zoom; pan[1] = cy - (cy - pan[1]) * nz / zoom; zoom = nz; layout(); }
