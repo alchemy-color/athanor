@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athanor comparison</title>
+<style>
+  :root { --bg: #fcfcfb; --ink: #1f1f1e; --muted: #6b6a64; --line: #e4e3de; --chip: #f1f0ec; --accent: #2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --ink: #f0efec; --muted: #a9a89f; --line: #34332f; --chip: #262624; --accent: #3987e5; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  p.sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  .picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .picker button { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .picker button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .stage { position: relative; width: 100%; overflow: hidden; border-radius: 6px; background: #000; touch-action: none; user-select: none; cursor: grab; }
+  .stage.panning { cursor: grabbing; }
+  .layer { position: absolute; inset: 0; }
+  .layer img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+  .sizer { display: block; width: 100%; visibility: hidden; }
+  .handle { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; z-index: 5; }
+  .handle::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  .handle::after { content: ""; position: absolute; left: 4px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  .tag { position: absolute; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(20,20,20,.75); color: #f0f0f0; font-size: 12px; z-index: 4; pointer-events: none; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; color: var(--muted); }
+  .controls button { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .caption { font-size: 14px; margin: 6px 0 0; }
+  .settings { font-size: 12px; color: var(--muted); margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Athanor beta 1, Hanatos 2026, Arctic 2026</h1>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <div class="picker" id="picker" role="group" aria-label="Sample"></div>
+  <div class="stage" id="stage" aria-label="Three-way comparison">
+    <img class="sizer" id="sizer" alt="">
+    <div class="layer" id="L0"><img alt="Hanatos 2026 render"></div>
+    <div class="layer" id="L1"><img alt="Arctic 2026 render"></div>
+    <div class="layer" id="L2"><img alt="Athanor beta 1 render"></div>
+    <span class="tag" id="T0">Hanatos 2026</span><span class="tag" id="T1">Arctic 2026</span><span class="tag" id="T2">Athanor beta 1</span>
+    <div class="handle" id="H1" role="slider" aria-label="Boundary Hanatos | Arctic" tabindex="0"></div>
+    <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic | Athanor" tabindex="0"></div>
+  </div>
+  <div class="controls">
+    <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button>
+    <span id="zlabel">1×</span>
+  </div>
+  <p class="caption" id="caption"></p>
+  <p class="settings">All renders: Kodak Portra 400 (datasheet build) printed on Kodak Portra Endura, spektrafilm via the project's
+    helper (49³ table), input gamut compression on at strength 3 unless noted, identical settings for the three upsamplers, sRGB output.
+    Camera frames: S-Log3 / S-Gamut3.Cine, exposure scaled to an 18 % log-average then −0.5 EV unless noted, no white balance.
+    Frames © Paulo Cunha Martins - Alchemy Color, CC BY-SA 4.0.</p>
+</main>
+<script>
+const UPS = ["hanatos2026", "arctic", "athanor_beta1"];
+const SAMPLES = [
+  { id: "orchard", name: "Orchard, overcast", cap: "Grass and young trees under an overcast sky (+0.2 EV). Hanatos 2026 renders the grass more yellow; Arctic 2026 and Athanor beta 1 keep it greener and close to each other." },
+  { id: "phacelia", name: "Phacelia flowers", cap: "Blue-violet flowers among green foliage. Hanatos 2026 renders the flowers bluer; Arctic 2026 and Athanor beta 1 more violet." },
+  { id: "poppy", name: "Poppy and brick wall", cap: "A saturated red poppy against foliage and brick. The three renders differ little in this frame; compare the red's hue and the gradation in its petals." },
+  { id: "raspberries", name: "Raspberries and leaves", cap: "A ripe red raspberry, unripe berries and green leaves. Compare the red berry's hue and the greens in the defocused background." },
+  { id: "goat", name: "Goat and foliage", cap: "Foliage in daylight and a near-white subject. Compare the greens and the neutrality of the fur." },
+  { id: "portrait_daylight", name: "Portrait, overcast daylight", cap: "Skin under overcast daylight with a grey background. Compare skin hue and the neutrality of the sky and wall." },
+  { id: "portrait_tungsten", name: "Portrait, tungsten interior", cap: "Skin under warm tungsten light (no white balance, so the warmth is kept). Light rich in red weights the long-wavelength end of the reconstructed spectra." },
+  { id: "hand_blue_cloth", name: "Hand on blue cloth", cap: "Skin beside a saturated blue cloth. Compare the blue's hue and the skin next to it." },
+  { id: "sky", name: "Sky", cap: "Blue sky and clouds (+0.8 EV). Compare the blue's hue and saturation between the clouds." },
+  { id: "synthetic", name: "Synthetic chart", cap: "Synthetic DaVinci Wide Gamut / Intermediate chart (hue × saturation × lightness), input gamut compression on (strength 3)." },
+  { id: "synthetic_nogc", name: "Synthetic, no gamut compression", cap: "The same chart with input gamut compression off, so colours beyond the reflectance gamut reach the upsamplers. Black regions and stepped bands are reconstruction failures." },
+  { id: "synthetic_red_crop", name: "Synthetic, red crop (no compression)", cap: "Full-resolution crop of the green-yellow-red region without gamut compression (opens at 2×). Arctic 2026 shows stepped bands and a black area; Hanatos 2026 and Athanor beta 1 show faint ridges." },
+];
+const stage = document.getElementById("stage"), sizer = document.getElementById("sizer");
+const layers = [0, 1, 2].map(i => document.getElementById("L" + i)), imgs = layers.map(l => l.querySelector("img"));
+const tags = [0, 1, 2].map(i => document.getElementById("T" + i)), H = [document.getElementById("H1"), document.getElementById("H2")];
+let cut = [1 / 3, 2 / 3], zoom = 1, pan = [0, 0];
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  layers[0].style.clipPath = `inset(0 ${100 - cut[0] * 100}% 0 0)`;
+  layers[1].style.clipPath = `inset(0 ${100 - cut[1] * 100}% 0 ${cut[0] * 100}%)`;
+  layers[2].style.clipPath = `inset(0 0 0 ${cut[1] * 100}%)`;
+  H[0].style.left = cut[0] * 100 + "%"; H[1].style.left = cut[1] * 100 + "%";
+  tags[0].style.left = "8px"; tags[1].style.left = `calc(${cut[0] * 100}% + 8px)`; tags[2].style.left = `calc(${cut[1] * 100}% + 8px)`;
+  pan[0] = Math.min(0, Math.max(w - w * zoom, pan[0])); pan[1] = Math.min(0, Math.max(h - h * zoom, pan[1]));
+  imgs.forEach(im => im.style.transform = `translate(${pan[0]}px, ${pan[1]}px) scale(${zoom})`);
+  document.getElementById("zlabel").textContent = zoom.toFixed(zoom < 2 ? 1 : 0) + "×";
+  H.forEach((h, i) => h.setAttribute("aria-valuenow", Math.round(cut[i] * 100)));
+}
+function show(s) {
+  sizer.src = `img/${s.id}__${UPS[0]}.jpg`;
+  imgs.forEach((im, i) => im.src = `img/${s.id}__${UPS[i]}.jpg`);
+  document.getElementById("caption").textContent = s.cap;
+  document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === s.id));
+  zoom = s.id.endsWith("crop") ? 2 : 1; pan = [0, 0]; layout();
+}
+const picker = document.getElementById("picker");
+SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s); picker.appendChild(b); });
+function dragHandle(k) {
+  H[k].addEventListener("pointerdown", e => {
+    e.stopPropagation(); H[k].setPointerCapture(e.pointerId);
+    const move = ev => { const r = stage.getBoundingClientRect(); let x = (ev.clientX - r.left) / r.width;
+      x = k === 0 ? Math.min(Math.max(x, 0), cut[1] - 0.02) : Math.max(Math.min(x, 1), cut[0] + 0.02); cut[k] = x; layout(); };
+    const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); };
+    H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up);
+  });
+  H[k].addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0; if (!d) return;
+    cut[k] = k === 0 ? Math.min(Math.max(cut[k] + d, 0), cut[1] - 0.02) : Math.max(Math.min(cut[k] + d, 1), cut[0] + 0.02); layout(); e.preventDefault(); });
+}
+dragHandle(0); dragHandle(1);
+function zoomAt(f, cx, cy) { const nz = Math.min(8, Math.max(1, zoom * f)); pan[0] = cx - (cx - pan[0]) * nz / zoom; pan[1] = cy - (cy - pan[1]) * nz / zoom; zoom = nz; layout(); }
+stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+stage.addEventListener("pointerdown", e => { if (zoom <= 1) return; stage.classList.add("panning"); stage.setPointerCapture(e.pointerId); const s = [e.clientX, e.clientY], p0 = [...pan];
+  const mv = ev => { pan = [p0[0] + ev.clientX - s[0], p0[1] + ev.clientY - s[1]]; layout(); };
+  const up = () => { stage.classList.remove("panning"); stage.removeEventListener("pointermove", mv); stage.removeEventListener("pointerup", up); };
+  stage.addEventListener("pointermove", mv); stage.addEventListener("pointerup", up); });
+document.getElementById("zin").onclick = () => zoomAt(1.5, stage.clientWidth / 2, stage.clientHeight / 2);
+document.getElementById("zout").onclick = () => zoomAt(1 / 1.5, stage.clientWidth / 2, stage.clientHeight / 2);
+document.getElementById("zreset").onclick = () => { zoom = 1; pan = [0, 0]; layout(); };
+window.addEventListener("resize", layout); sizer.addEventListener("load", layout);
+show(SAMPLES[0]);
+</script>
+</body>
+</html>

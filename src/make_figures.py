@@ -1,0 +1,54 @@
+"""Figures for the README (static PNGs, light surface). usage: make_figures.py  (run from $SPEKTRA_WORK/upsampler; writes ../figures)"""
+import os, sys, numpy as np, colour, warnings; warnings.filterwarnings("ignore")
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures") + "/"; os.chdir((os.environ.get("SPEKTRA_WORK", ".") + "/upsampler"))
+BG, INK, MUTED, GRID = "#fcfcfb", "#1f1f1e", "#6b6a64", "#e4e3de"; C = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG, "axes.edgecolor": GRID, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+# 1 benchmark: values from bench_final.py (D65; 95 % bootstrap intervals) and, for Athanor's training sets, held-out estimates (heldout_clean.py; no interval)
+sets = ["ISSA skin (held-out subjects)", "NIST skin", "Munsell (UEF)", "Natural objects (UEF)", "Natural objects (Morimoto)", "ColorChecker SG colours"]
+vals = {"Hanatos 2026": ([0.146, 0.143, 0.276, 0.418, 0.398, 0.395], [(0.146, 0.147), (0.142, 0.144), (0.268, 0.283), (0.385, 0.450), (0.375, 0.424), (0.351, 0.437)]),
+        "Arctic 2026": ([0.063, 0.044, 0.100, 0.223, 0.193, 0.183], [(0.061, 0.065), (0.039, 0.049), (0.095, 0.104), (0.202, 0.245), (0.177, 0.208), (0.157, 0.208)]),
+        "Athanor beta 1": ([0.021, 0.020, 0.112, 0.247, 0.205, 0.126], [(0.020, 0.022), None, (0.108, 0.117), (0.222, 0.270), None, None])}
+fig, ax = plt.subplots(figsize=(8, 4.8)); y = np.arange(len(sets)); h = 0.26
+for k, (n, (v, ci)) in enumerate(vals.items()):
+    yy = y + (k - 1) * h; ax.barh(yy, v, h * 0.88, color=C[k], label=n)
+    for yi, vi, c in zip(yy, v, ci):
+        if c: ax.plot([c[0], c[1]], [yi, yi], color=INK, lw=1)
+ax.set_yticks(y, sets); ax.invert_yaxis(); ax.set_xlabel("film layer exposure error, rms stops (D65)"); ax.xaxis.grid(True, color=GRID); ax.set_axisbelow(True)
+ax.legend(frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=9)
+ax.set_title("Reconstruction error on measured spectra, 5 films", loc="left", fontsize=11, pad=26)
+fig.text(0.01, 0.005, "Bars without an interval: Athanor held-out estimate (set removed from training). Lines: 95 % bootstrap intervals.", fontsize=7.5, color=MUTED)
+fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(OUT + "benchmark.png", dpi=160); plt.close(fig)
+# 2 gamut coverage of the training charts (CIE 1931 xy, D65)
+sh = colour.SpectralShape(380, 780, 5); cm = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(sh).values; D65 = colour.SDS_ILLUMINANTS["D65"].copy().align(sh).values
+def xy(S): X = (S * D65) @ cm; return X[:, :2] / X.sum(1, keepdims=True)
+exec(open("build_alchemy2026_a8.py").read().split("import colour as _c")[0].split('"""', 2)[2])
+def chart(p): wl, R = cgats(glob.glob(ROOT + p)[0]); return np.array([np.interp(WL, wl, r) for r in R])
+z = np.load("public/public_spectra.npz"); zi = np.load("public/issa/issa.npz", allow_pickle=True)
+groups = [("natural objects (Morimoto)", z["natural_morimoto"], C[5], 6), ("NIST skin", z["skin_nist"], C[3], 8),
+          ("ISSA skin (sample)", zi["spectra"][::15], C[4], 6), ("HR-1 (i1Pro 3)", chart(SETS["HR-1"]), C[0], 8), ("ColorChecker SG (i1Pro 3)", chart(SETS["SG"]), C[1], 14)]
+fig, ax = plt.subplots(figsize=(6, 6)); loc = cm[:, :2] / cm.sum(1, keepdims=True); ax.plot(np.r_[loc[:, 0], loc[0, 0]], np.r_[loc[:, 1], loc[0, 1]], color=MUTED, lw=1)
+for n, S, c, s in groups: p = xy(np.clip(S, 1e-6, None)); ax.scatter(p[:, 0], p[:, 1], s=s, color=c, label=n, edgecolors=BG, linewidths=0.4)
+ax.set_xlim(0, 0.75); ax.set_ylim(0, 0.85); ax.set_aspect("equal"); ax.set_xlabel("x"); ax.set_ylabel("y"); ax.legend(frameon=False, fontsize=8, loc="upper right")
+ax.set_title("Athanor beta 1 training spectra (with ACES and CIE 2017 sets, not shown), xy under D65", loc="left", fontsize=11); fig.tight_layout(); fig.savefig(OUT + "gamut_coverage.png", dpi=160); plt.close(fig)
+# 3 roughness maps (film-exposure 2nd difference, Portra 400, near neutral)
+from spektrafilm.utils import spectral_upsampling as su
+from spektrafilm.profiles.io import load_profile
+Sf = 10 ** np.nan_to_num(np.asarray(load_profile("kodak_portra_400_datasheet").data.log_sensitivity, float), nan=-10)
+V = os.environ.get("SPEKTRA_LUTS", "luts") + "/"
+fig, axs = plt.subplots(1, 3, figsize=(10, 3.6))
+from spektrafilm.model.illuminants import standard_illuminant
+D55 = np.asarray(standard_illuminant("D55")[:], float)
+for ax, (tid, lab) in zip(axs, [("hanatos2026vkdt_irradiance", "Hanatos 2026"), ("arctic2026beta04_reflectance", "Arctic 2026"), ("athanor_beta1_reflectance", "Athanor beta 1")]):
+    T = np.load(V + f"{tid}_xy_tc.npy").astype(float); T = T / D55 if tid.startswith("hanatos") else T
+    e = np.log2(np.maximum(np.einsum("ijl,lk->ijk", T * D65, Sf), 1e-12))
+    d = np.maximum(np.abs(e[2:] - 2 * e[1:-1] + e[:-2])[:, 1:-1], np.abs(e[:, 2:] - 2 * e[:, 1:-1] + e[:, :-2])[1:-1]).max(-1) * 1000
+    n = T.shape[0]; ax.imshow(np.clip(d[n // 4:n * 3 // 4, n // 4:n * 3 // 4], 0, 40).T, origin="lower", cmap="Blues", vmin=0, vmax=40)
+    ax.set_title(lab, fontsize=10); ax.set_xticks([]); ax.set_yticks([])
+fig.suptitle("Table roughness near neutral (film exposure 2nd difference, 0-40 mstop)", x=0.02, ha="left", fontsize=11); fig.tight_layout(); fig.savefig(OUT + "roughness.png", dpi=160); plt.close(fig)
+# 4 Portra reference balance sweep (chain, datasheet build; FINDINGS 2026-11-29)
+K = [3500, 4000, 4500, 5000, 5500, 6500]; ge = [0.0575, 0.0445, 0.0445, 0.047, 0.057, 0.074]; led = [0.089, 0.070, 0.059, 0.0565, 0.054, 0.056]
+fig, ax = plt.subplots(figsize=(6, 3.6)); ax.plot(K, ge, color=C[1], lw=2, marker="o", ms=5, label="GE tungsten frames"); ax.plot(K, led, color=C[0], lw=2, marker="o", ms=5, label="D50 LED frames")
+ax.set_xlabel("assumed layer balance of Portra 400 (K; D50 ~5000, D55 ~5500)"); ax.set_ylabel("rms density error vs scan"); ax.yaxis.grid(True, color=GRID); ax.legend(frameon=False)
+ax.set_title("One film, two lights: the balance both agree on", loc="left", fontsize=11); fig.tight_layout(); fig.savefig(OUT + "portra_balance.png", dpi=160); plt.close(fig)
+print("figures written:", sorted(os.listdir(OUT)))
