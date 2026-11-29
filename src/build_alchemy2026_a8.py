@@ -1,4 +1,6 @@
-"""Alchemy 2026 alpha 8 (2026-11-29, user: "grab neutrals from the SG and colours from HR-1"): alpha 4's method (local
+"""Builds Athanor 2026 beta 1 with: --public --clean --issa 2000 (then smooth_all_a7.py lam 0.3 and blend_purple.py 0.6 0.2).
+History: internal builds were named Alchemy 2026 alpha 8 / 9 / 10 / 11.
+Alchemy 2026 alpha 8 (2026-11-29, user: "grab neutrals from the SG and colours from HR-1"): alpha 4's method (local
 log-reflectance PCA prior, k nearest training spectra by chromaticity, exact chromaticity by SQP) on a new training set:
 HR-1 + the whole ColorChecker SG (i1Pro 3, M0), chart near-neutrals (C*ab < 4) dropped except the 6 ColorChecker Classic
 greys inside the SG (ids 45 55 65 75 85 95; user: the other greys show rounding errors), + ACES training spectra + CIE 2017 CFI

@@ -269,7 +269,7 @@ Copyright (C) 2026 Paulo Cunha Martins - Alchemy Color. This program is free sof
 modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version
 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE).
 
-To cite Athanor, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
+To cite Athanor 2026 beta 1, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
 
 Athanor is an independent project. It is not affiliated with or endorsed by spektrafilm or Andrea Volpato, nor by any
 manufacturer named here. Kodak, Portra, Vision3, Fujifilm, Velvia, CineStill, X-Rite, ColorChecker, Sony and other

@@ -1,4 +1,4 @@
-"""Alpha 10 purple fix: blend the unblended a10 table toward alpha 8 in the non-spectral (purple / magenta) hue wedge, only in
+"""Purple step of Athanor 2026 beta 1 (introduced in internal build alpha 10): blend the unblended a10 table toward alpha 8 in the non-spectral (purple / magenta) hue wedge, only in
 its saturated outer part (normalised distance from the D65 white to the locus / purple line >= D0, soft over DW), soft
 +-3 deg at the wedge edges. Colours are unchanged (both tables give each cell the same XYZ).
 usage: blend_purple.py <D0> <DW> <out id>"""
