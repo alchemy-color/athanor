@@ -31,6 +31,12 @@ chromaticity cells × 81 bands, scene illuminant D65). Athanor uses Arctic's fil
 media built from manufacturer datasheets rendered with a magenta cast under Hanatos 2025 without per-film adaptation, and
 Arctic 2026 showed banding in smooth red gradients.
 
+Terms used below:
+- **Hanatos 2026** is not an official release. It is a table built by this project with the 2026 version of Johannes
+  Hanika's spectral upsampling tool in vkdt, using the same method as spektrafilm's Hanatos 2025.
+- **Datasheet build** means a film profile built by this project from the manufacturer's published datasheet (curves
+  extracted from the PDF), as opposed to the profiles bundled with spektrafilm.
+
 ## 2. Data
 
 All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode (380–730 nm, 10 nm; flat extension to 780 nm).
@@ -242,3 +248,13 @@ Sources, authors and licences: [CREDITS.md](CREDITS.md). Third-party notices: [N
 The licence follows spektrafilm's: code under the GNU GPL v3 or later ([LICENSE](LICENSE)); the table, the author's
 measurements and the figures under CC BY-SA 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)). Use is free, credit is required,
 and adaptations stay open. Credit: **Paulo Cunha Martins - Alchemy Color**, with spektrafilm by Andrea Volpato.
+
+Copyright (C) 2026 Paulo Cunha Martins - Alchemy Color. This program is free software: you can redistribute it and/or
+modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version
+3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE).
+
+To cite Athanor, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
+
+Athanor is an independent project. It is not affiliated with or endorsed by spektrafilm or Andrea Volpato, nor by any
+manufacturer named here. Kodak, Portra, Vision3, Fujifilm, Velvia, CineStill, X-Rite, ColorChecker, Sony and other
+product names are trademarks of their respective owners and are used only to identify the products measured or simulated.

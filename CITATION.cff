@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use Athanor, please cite it as below, together with spektrafilm (Andrea Volpato)."
+title: "Athanor: a reflectance upsampling table for spectral film simulation"
+version: "beta 1"
+date-released: "2026-11-29"
+authors:
+  - family-names: "Cunha Martins"
+    given-names: "Paulo"
+    affiliation: "Alchemy Color"
+repository-code: "https://github.com/alchemy-color/athanor"
+url: "https://alchemy-color.github.io/athanor/compare.html"
+license: "GPL-3.0-or-later"
+keywords:
+  - spectral upsampling
+  - reflectance reconstruction
+  - film emulation
+  - spektrafilm
+  - colour science
+abstract: >-
+  A lookup table assigning a reflectance spectrum (380-780 nm, 5 nm) to each chromaticity, for the spectral film
+  simulation spektrafilm, built from spectrophotometer measurements of colour charts, public natural-object and skin
+  reflectance sets and standard training spectra, and evaluated on film-layer exposures and chart negatives shot on film.
+  Code GPL-3.0-or-later; table, measurements and figures CC BY-SA 4.0.
+references:
+  - type: software
+    title: "spektrafilm"
+    authors:
+      - family-names: "Volpato"
+        given-names: "Andrea"
+    repository-code: "https://github.com/andreavolpato/spektrafilm"
