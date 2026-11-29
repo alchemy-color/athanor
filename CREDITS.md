@@ -33,7 +33,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 
 ## Data NOT used in the published table (licence)
 
-| Source | Author | Why it's out of Athanor beta 1 |
+| Source | Author | Why it's out of Athanor 2026 beta 1 |
 |---|---|---|
 | UEF Munsell matt (1,269) and natural colour spectra (219) | Computational Spectral Imaging Research Group, University of Eastern Finland, https://sites.uef.fi/spectral/databases-software/ | UEF states it grants no licence for commercial use. That's incompatible with CC BY-SA, which allows commercial use. Used only as an independent **test** set in `src/bench_final.py` (fetched by the user, not redistributed). |
 | CMP DT2, ColorChecker Video / Passport, IT8.7 readings (the author's) | Paulo Cunha Martins | left out of training: cross-validation showed they hurt accuracy |

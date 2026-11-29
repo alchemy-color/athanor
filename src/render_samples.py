@@ -7,8 +7,8 @@ import os, sys, numpy as np, tifffile
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.environ.get("SPEKTRA_PROJECT", "."), "tools"))
 import spektra_server as S
-UPS = [("Hanatos 2026", "hanatos2026"), ("Arctic 2026", "arctic"), ("Athanor beta 1", "athanor_beta1")]
-S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"
+UPS = [("Hanatos 2026", "hanatos2026"), ("Arctic 2026", "arctic"), ("Athanor 2026 beta 1", "athanor2026beta1")]
+S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"; S.UPSAMPLERS["athanor2026beta1"] = "athanor2026beta1"
 def opt(k, d): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def lookup(T, n, x):
     T = T.reshape(n, n, n, 3); p = np.clip(x, 0, 1) * (n - 1); i = np.clip(np.floor(p).astype(int), 0, n - 2); f = p - i; out = 0

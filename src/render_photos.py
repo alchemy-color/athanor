@@ -2,15 +2,15 @@
 (datasheet build) on Kodak Portra Endura with chosen upsamplers, using the helper's bake (tools/spektra_server.py, 49^3,
 input gamut compression on, strength --igs, default 3 as in Alchemy Film). Pre-adjustment per frame, before the film: exposure scaled so the log-average luminance
 (5-95 % quantiles) is 18 % grey, then --ev (default -0.5); black level --bl (default 0); output sRGB; optional grey-world white balance on mid-tones (--wb), as a camera operator would.
-usage: render_photos.py <out.png> <image> [--input slog3|di] [--wb 0|1] [--ev E] [--width W] [--ups athanor_beta1,arctic,hanatos2026]
+usage: render_photos.py <out.png> <image> [--input slog3|di] [--wb 0|1] [--ev E] [--width W] [--ups athanor2026beta1,arctic,hanatos2026]
        [--tiles <prefix>] (also save each upsampler as <prefix>__<id>.jpg)  [--crop x0,y0,x1,y1] (source pixels, before downsizing)
 env: SPEKTRA_PROJECT (for tools/)"""
 import os, sys, numpy as np, tifffile, colour
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.environ.get("SPEKTRA_PROJECT", "."), "tools"))
 import spektra_server as S
-S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"
-NAMES = {"athanor_beta1": "Athanor beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
+S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"; S.UPSAMPLERS["athanor2026beta1"] = "athanor2026beta1"
+NAMES = {"athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
 def opt(k, d): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def to_srgb(v):   # bake output: Rec.709 primaries, BT.1886 (2.4) -> sRGB encoding (same primaries)
     return colour.cctf_encoding(np.clip(v, 0, 1) ** 2.4, function="sRGB")
@@ -23,7 +23,7 @@ def lookup(T, n, x):
                 out = out + w[..., None] * T[i[..., 2] + db, i[..., 1] + dg, i[..., 0] + dr]
     return out
 out, src = sys.argv[1], sys.argv[2]; kind = opt("--input", "slog3"); wb = int(opt("--wb", "0")); ev = float(opt("--ev", "-0.5")); bl = float(opt("--bl", "0.0")); W = int(opt("--width", "480"))
-ups = opt("--ups", "athanor_beta1").split(","); n = 49
+ups = opt("--ups", "athanor2026beta1").split(","); n = 49
 a = tifffile.imread(src)[..., :3]; img = a.astype(float) / float(np.iinfo(a.dtype).max)
 if "--crop" in sys.argv: x0, y0, x1, y1 = [int(v) for v in opt("--crop", "").split(",")]; img = img[y0:y1, x0:x1]
 step = max(1, img.shape[1] // W); img = img[::step, ::step]

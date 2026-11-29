@@ -1,4 +1,4 @@
-"""Held-out estimates for Athanor beta 1's training sets (licence-clean config: charts + ACES + CIE + Morimoto + NIST +
+"""Held-out estimates for Athanor 2026 beta 1's training sets (licence-clean config: charts + ACES + CIE + Morimoto + NIST +
 2,000 ISSA), point solves, 5-film mean as bench_final.py: NIST and Morimoto each left out of training; SG colours by
 10-fold CV over the chart patches. usage: heldout_clean.py"""
 import os, sys, numpy as np, warnings; warnings.filterwarnings("ignore")

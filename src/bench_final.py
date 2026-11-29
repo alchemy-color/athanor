@@ -1,4 +1,4 @@
-"""Benchmark: Athanor beta 1 vs Hanatos 2026 (vkdt) vs Arctic 2026 (beta 04) on measured reflectance spectra.
+"""Benchmark: Athanor 2026 beta 1 vs Hanatos 2026 (vkdt) vs Arctic 2026 (beta 04) on measured reflectance spectra.
 Each spectrum -> its linear BT.2020 RGB under D65 -> each upsampler as spektrafilm uses it (Hanatos: emission table read
 with a D55 white, divided by D55; Arctic / Athanor: reflectance tables, D65) -> layer exposures of 5 films (Portra 400,
 Gold 200 [datasheet builds], Vision3 500T, Vision3 250D, Velvia 50) under D65 and under a measured 2,580 K tungsten bulb.
@@ -18,7 +18,7 @@ GE = np.interp(WL, [float(h[2:]) for h in gt.split("BEGIN_DATA_FORMAT")[1].split
 SF = [10 ** np.nan_to_num(np.asarray(load_profile(f).data.log_sensitivity, float), nan=-10) for f in
       ["kodak_portra_400_datasheet", "kodak_gold_200_datasheet", "kodak_vision3_500t", "kodak_vision3_250d_5207", "fujifilm_velvia_50"]]
 T = {"Hanatos 2026": np.load(LU + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), "Arctic 2026": np.load(LU + "/arctic2026beta04_reflectance_xy_tc.npy").astype(float),
-     "Athanor beta 1": np.load(LU + "/athanor_beta1_reflectance_xy_tc.npy").astype(float)}
+     "Athanor 2026 beta 1": np.load(LU + "/athanor2026beta1_reflectance_xy_tc.npy").astype(float)}
 def recon(name, S):
     X = (S * D65) @ cm / (D65 @ cm)[1]; rgb = colour.XYZ_to_RGB(X, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
     if name.startswith("Hanatos"):

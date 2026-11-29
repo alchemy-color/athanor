@@ -8,7 +8,7 @@ plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "savefig.face
 sets = ["ISSA skin (held-out subjects)", "NIST skin", "Munsell (UEF)", "Natural objects (UEF)", "Natural objects (Morimoto)", "ColorChecker SG colours"]
 vals = {"Hanatos 2026": ([0.146, 0.143, 0.276, 0.418, 0.398, 0.395], [(0.146, 0.147), (0.142, 0.144), (0.268, 0.283), (0.385, 0.450), (0.375, 0.424), (0.351, 0.437)]),
         "Arctic 2026": ([0.063, 0.044, 0.100, 0.223, 0.193, 0.183], [(0.061, 0.065), (0.039, 0.049), (0.095, 0.104), (0.202, 0.245), (0.177, 0.208), (0.157, 0.208)]),
-        "Athanor beta 1": ([0.021, 0.020, 0.112, 0.247, 0.205, 0.126], [(0.020, 0.022), None, (0.108, 0.117), (0.222, 0.270), None, None])}
+        "Athanor 2026 beta 1": ([0.021, 0.020, 0.112, 0.247, 0.205, 0.126], [(0.020, 0.022), None, (0.108, 0.117), (0.222, 0.270), None, None])}
 fig, ax = plt.subplots(figsize=(8, 4.8)); y = np.arange(len(sets)); h = 0.26
 for k, (n, (v, ci)) in enumerate(vals.items()):
     yy = y + (k - 1) * h; ax.barh(yy, v, h * 0.88, color=C[k], label=n)
@@ -30,7 +30,7 @@ groups = [("natural objects (Morimoto)", z["natural_morimoto"], C[5], 6), ("NIST
 fig, ax = plt.subplots(figsize=(6, 6)); loc = cm[:, :2] / cm.sum(1, keepdims=True); ax.plot(np.r_[loc[:, 0], loc[0, 0]], np.r_[loc[:, 1], loc[0, 1]], color=MUTED, lw=1)
 for n, S, c, s in groups: p = xy(np.clip(S, 1e-6, None)); ax.scatter(p[:, 0], p[:, 1], s=s, color=c, label=n, edgecolors=BG, linewidths=0.4)
 ax.set_xlim(0, 0.75); ax.set_ylim(0, 0.85); ax.set_aspect("equal"); ax.set_xlabel("x"); ax.set_ylabel("y"); ax.legend(frameon=False, fontsize=8, loc="upper right")
-ax.set_title("Athanor beta 1 training spectra (with ACES and CIE 2017 sets, not shown), xy under D65", loc="left", fontsize=11); fig.tight_layout(); fig.savefig(OUT + "gamut_coverage.png", dpi=160); plt.close(fig)
+ax.set_title("Athanor 2026 beta 1 training spectra (with ACES and CIE 2017 sets, not shown), xy under D65", loc="left", fontsize=11); fig.tight_layout(); fig.savefig(OUT + "gamut_coverage.png", dpi=160); plt.close(fig)
 # 3 roughness maps (film-exposure 2nd difference, Portra 400, near neutral)
 from spektrafilm.utils import spectral_upsampling as su
 from spektrafilm.profiles.io import load_profile
@@ -39,7 +39,7 @@ V = os.environ.get("SPEKTRA_LUTS", "luts") + "/"
 fig, axs = plt.subplots(1, 3, figsize=(10, 3.6))
 from spektrafilm.model.illuminants import standard_illuminant
 D55 = np.asarray(standard_illuminant("D55")[:], float)
-for ax, (tid, lab) in zip(axs, [("hanatos2026vkdt_irradiance", "Hanatos 2026"), ("arctic2026beta04_reflectance", "Arctic 2026"), ("athanor_beta1_reflectance", "Athanor beta 1")]):
+for ax, (tid, lab) in zip(axs, [("hanatos2026vkdt_irradiance", "Hanatos 2026"), ("arctic2026beta04_reflectance", "Arctic 2026"), ("athanor2026beta1_reflectance", "Athanor 2026 beta 1")]):
     T = np.load(V + f"{tid}_xy_tc.npy").astype(float); T = T / D55 if tid.startswith("hanatos") else T
     e = np.log2(np.maximum(np.einsum("ijl,lk->ijk", T * D65, Sf), 1e-12))
     d = np.maximum(np.abs(e[2:] - 2 * e[1:-1] + e[:-2])[:, 1:-1], np.abs(e[:, 2:] - 2 * e[:, 1:-1] + e[:, :-2])[1:-1]).max(-1) * 1000

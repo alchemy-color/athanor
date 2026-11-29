@@ -1,10 +1,10 @@
-# Athanor: a reflectance upsampling table for spectral film simulation
+# Athanor 2026: a reflectance upsampling table for spectral film simulation
 
-Paulo Cunha Martins - Alchemy Color. Working draft, beta 1.
+Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 1.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
-> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor beta 1
+> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 1
 > [![Three-way comparator](figures/samples/orchard.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
 > **[Open the comparator](https://alchemy-color.github.io/athanor/compare.html)**: drag two boundaries across the
@@ -15,7 +15,7 @@ Paulo Cunha Martins - Alchemy Color. Working draft, beta 1.
 
 ## Abstract
 
-Athanor beta 1 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
+Athanor 2026 beta 1 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
 with the spectral film simulation [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato. It is
 built from spectrophotometer measurements of colour charts, public natural-object and skin reflectance sets, and
 standard training spectra. We evaluate it by how closely the reconstructed spectra reproduce the film-layer exposures
@@ -123,7 +123,7 @@ the D65 white, in milli-stops: a proxy for banding in smooth gradients.
 
 Error in stops, D65 / tungsten, [95 % interval at D65]:
 
-| Spectra | n | Hanatos 2026 | Arctic 2026 | Athanor beta 1 |
+| Spectra | n | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 1 |
 |---|---|---|---|---|
 | ISSA skin, held-out subjects | 1,000 | 0.146 [0.146–0.147] / 0.175 | 0.063 [0.061–0.065] / 0.064 | 0.021 [0.020–0.022] / 0.019 |
 | NIST skin | 100 | 0.143 [0.142–0.144] / 0.174 | 0.044 [0.039–0.049] / 0.047 | 0.020 / 0.021 ᵃ |
@@ -136,7 +136,7 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 **Film frames** (rms density, upsampler vs measured-spectra path):
 
-| Film, light, chart | Frames | Arctic 2026 | Athanor beta 1 |
+| Film, light, chart | Frames | Arctic 2026 | Athanor 2026 beta 1 |
 |---|---|---|---|
 | Portra 400, GE tungsten, SG | 3 | 0.024 / 0.033 / 0.043 | 0.028 / 0.036 / 0.046 |
 | Gold 200, daylight, SG | 2 | 0.012 / 0.015 | 0.012 / 0.013 |
@@ -145,13 +145,13 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 ᶜ the HR-1 is in Athanor's training data. Hanatos 2026 was not run through the film chain.
 
-**Roughness** near neutral: Hanatos 2026 3.2, Athanor beta 1 6.3, Arctic 2026 10.2 mstop.
+**Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 1 6.3, Arctic 2026 10.2 mstop.
 
 ![Roughness](figures/roughness.png)
 
 ### 5.1 Image samples
 
-Left to right: Hanatos 2026, Arctic 2026, Athanor beta 1. All renders use Kodak Portra 400 (datasheet build) printed on
+Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 1. All renders use Kodak Portra 400 (datasheet build) printed on
 Kodak Portra Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless
 noted, identical settings for the three upsamplers, and sRGB output. The camera frames are S-Log3 / S-Gamut3.Cine, with
 exposure scaled to an 18 % log-average and then −0.5 EV unless noted, and no white balance. Frames © Paulo Cunha Martins -
@@ -159,11 +159,11 @@ Alchemy Color, CC BY-SA 4.0.
 
 An interactive three-way slider with zoom: [the comparator](https://alchemy-color.github.io/athanor/compare.html).
 
-**Orchard, overcast (+0.2 EV).** Hanatos 2026 renders the grass more yellow. Arctic 2026 and Athanor beta 1 keep it
+**Orchard, overcast (+0.2 EV).** Hanatos 2026 renders the grass more yellow. Arctic 2026 and Athanor 2026 beta 1 keep it
 greener and close to each other.
 ![Orchard](figures/samples/orchard.jpg)
 
-**Phacelia flowers.** Hanatos 2026 renders the flowers bluer; Arctic 2026 and Athanor beta 1 render them more violet.
+**Phacelia flowers.** Hanatos 2026 renders the flowers bluer; Arctic 2026 and Athanor 2026 beta 1 render them more violet.
 ![Phacelia](figures/samples/phacelia.jpg)
 
 **Poppy and brick wall.** Small differences in the red's hue and petal gradation.
@@ -196,7 +196,7 @@ and stepped bands are reconstruction failures.
 ![Synthetic, no compression](figures/samples/synthetic_no_gamut_compression.jpg)
 
 **Red-yellow-green crop of the uncompressed chart, at 2×.** Arctic 2026 shows stepped bands and a black area. Hanatos
-2026 and Athanor beta 1 show faint ridges.
+2026 and Athanor 2026 beta 1 show faint ridges.
 ![Red crop](figures/samples/synthetic_red_crop.jpg)
 
 These samples illustrate the measured differences; they are not a perceptual study. At normal saturation, the three
@@ -240,7 +240,7 @@ renders differ little in most frames.
 - Paths come from environment variables: `SPEKTRA_WORK`, `SPEKTRA_PROJECT` and `SPEKTRA_LUTS` (spektrafilm's
   `spectral_upsampling` folder).
 
-The table is `tables/athanor_beta1_reflectance_xy_tc.{npy,toml}`. Copy both files into spektrafilm's
+The table is `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}`. Copy both files into spektrafilm's
 `data/luts/spectral_upsampling/`.
 
 ## 9. References
