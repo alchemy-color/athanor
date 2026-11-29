@@ -2,6 +2,8 @@
 
 Paulo Cunha Martins - Alchemy Color. Working draft, beta 1.
 
+*An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
+
 > ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor beta 1
 > [![Three-way comparator](figures/samples/orchard.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
