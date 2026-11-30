@@ -167,6 +167,46 @@ Beta 1 corresponds to internal build alpha 11; it is kept in `tables/` for refer
 
 </details>
 
+### 3.1 Chromaticities outside the spectral locus
+
+Beta 2.1 is defined over the whole table, including chromaticities outside the spectral locus. Each of these maps to the
+locus spectrum on its ray from the D65 white, so input with no gamut compression extends to the spectral boundary
+instead of falling into empty cells.
+
+<details><summary>Show what this means, when it is useful, and its limits</summary>
+
+**Definition.** A chromaticity outside the 380–700 nm locus polygon is assigned the 5 nm locus spectrum where its ray from
+the D65 white crosses the locus (step 7). The table is therefore defined and continuous everywhere: at the locus the
+rim's mix reaches the same spectrum from inside. The mapping works like absolute-colorimetric clipping onto the spectral
+boundary along lines of constant hue. Colour is **constant along each ray** beyond the locus. Out-of-locus values
+are not given new, more saturated colours; they render as the most saturated colour of their hue that has a physical
+spectrum. They stay distinct across hue (the locus wavelength changes with the ray's angle), not along saturation.
+
+**Comparison.** Arctic 2026 leaves the cells outside the locus empty (34 % of its grid; section 1). An empty spectrum
+exposes no film layer, so out-of-locus pixels print as black or dark blotches unless the input is gamut-compressed
+first.
+
+**Where it is useful.** Spektrafilm's input gamut compression set to 0, when flat, fully saturated colour is wanted
+rather than a compressed roll-off:
+- narrow-band emitters, such as LEDs, neon, stage and club lighting, lasers, and saturated screens or signage;
+- camera-matrix output: a 3 × 3 camera-to-XYZ matrix puts saturated, real colours outside the locus and gives
+  negative primaries. In a saturated Canon CR3 test frame (IMG_9675, decoded with the camera's own matrix), 4.8 % of
+  pixels fall outside the locus and 16.8 % lie at or above 90 % saturation;
+- technical renders, where a saturated input should reach the film's most saturated response for its hue, not be
+  pulled toward white.
+
+Input gamut compression remains the creative option: it trades saturation for tonal separation inside the locus,
+and it is what to use when gradations within saturated light (for example the falloff of an LED on a wall) should
+stay visible.
+
+**Limits.** Along a ray beyond the locus, all values render the same, so gradations of saturation in that region are
+lost (as with any clipping). Near the locus, beta 2.1's spectra change quickly: about 6 stops of film-layer change
+between 90 % saturation and the locus, inherent in reaching exact locus spectra. A 3D LUT baked from the table at
+49³ samples that change too coarsely and can show ripples there (seen in IMG_9675 with compression at 0); a finer
+bake (97³ in the same test) removes most of them.
+
+</details>
+
 ## 4. Evaluation
 
 <details><summary>Show how tables are evaluated (incl. the wavelength sweep)</summary>
