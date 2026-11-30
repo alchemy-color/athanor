@@ -1,6 +1,6 @@
 # Athanor 2026: a reflectance upsampling table for spectral film simulation
 
-Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 2.1.
+Paulo Cunha Martins - Alchemy Color. 2026 beta 2.1.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
