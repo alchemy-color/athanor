@@ -67,7 +67,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there; pull it out again and it is springy again. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there; pull it out again (or double-click it) and it is springy again. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -255,6 +255,11 @@ function dragHandle(k) {
     cancelAnimationFrame(anim); anim = 0; rest = null; vel = [0, 0]; setCut(k, cut[k] + d); setAttached(touching()); e.preventDefault(); });
 }
 dragHandle(0); dragHandle(1);
+// double-click a bar: detach / unlock just that bar and send it to its default (both, if the other is in the way)
+H.forEach((h, k) => h.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault();
+  const t = [...cut]; t[k] = DEF[k]; locked[k] = false;
+  if (t[1] - t[0] < GAP) { t[0] = DEF[0]; t[1] = DEF[1]; locked = [false, false]; }
+  setAttached(false); vel = [0, 0]; animateTo(t, 0.4); }));
 function setPair(m) { m = Math.min(Math.max(m, GAP / 2), 1 - GAP / 2); cut = [m - GAP / 2, m + GAP / 2]; home = [...cut]; rest = null; layout(); }
 pairEl.addEventListener("pointerdown", e => {
   e.stopPropagation(); pairEl.setPointerCapture(e.pointerId); pairEl.classList.add("dragging");
