@@ -52,19 +52,18 @@
   <p class="caption" id="caption"></p>
   <p class="settings">All renders: Kodak UltraMax 400 (the author's datasheet build, <code>data/media/kodak_ultra_max_400_datasheet.json</code>)
     printed on Kodak Portra Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless
-    noted, identical settings for the three upsamplers, sRGB output. Video frames: S-Log3 / S-Gamut3.Cine (exposure scaled to an
-    18 % log-average then −0.5 EV unless noted) or DaVinci Wide Gamut / Intermediate as noted; no white balance. Frames © Paulo Cunha
+    noted, identical settings for the three upsamplers, sRGB output. Video frames: S-Log3 / S-Gamut3.Cine or DaVinci Wide Gamut / Intermediate as noted; no white balance. Frames © Paulo Cunha
     Martins - Alchemy Color, CC BY-SA 4.0, except the eight portraits (Signature Edits free RAW library; see each caption).</p>
 </main>
 <script>
 const UPS = ["hanatos2026", "arctic", "athanor2026beta2"];
 const SAMPLES = [
-  { id: "various_greens_sky", name: "Greens and sky", cap: "Fields, a copse and hedges of different greens under a pale sky (−1 EV). A test of green separation: compare how far apart the yellow-greens and blue-greens stay." },
-  { id: "orchard", name: "Orchard, overcast", cap: "Grass and young trees under an overcast sky (+0.2 EV). Median grass hue (CIELAB, higher = greener): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026 119°; unprocessed camera colour 126°." },
+  { id: "various_greens_sky", name: "Greens and sky", cap: "Fields, a copse and hedges of different greens under a pale sky. A test of green separation: compare how far apart the yellow-greens and blue-greens stay." },
+  { id: "orchard", name: "Orchard, overcast", cap: "Grass and young trees under an overcast sky. Median grass hue (CIELAB, higher = greener): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026 119°; unprocessed camera colour 126°." },
   { id: "quince", name: "Quince leaves", cap: "Glossy quince leaves with turquoise highlights and a fruit. Compare the specular blue-greens and the leaf greens." },
-  { id: "goat_green_hand", name: "Goat, grass and hand", cap: "A white goat on grass, fed by a hand (−1 EV). Greens, a near-white subject and skin in one frame." },
-  { id: "sky_greens_dark_neutral", name: "Sky, greens, dark neutral", cap: "Clouds, trees, grass and a near-black timber house (−2 EV). Compare the sky's blue, the greens and the neutrality of the dark facade." },
-  { id: "bicycle_sky_green", name: "Bicycle, sky, green", cap: "A cyclist passing brick houses under clouds (−1.5 EV). Brick reds, greens and sky." },
+  { id: "goat_green_hand", name: "Goat, grass and hand", cap: "A white goat on grass, fed by a hand. Greens, a near-white subject and skin in one frame." },
+  { id: "sky_greens_dark_neutral", name: "Sky, greens, dark neutral", cap: "Clouds, trees, grass and a near-black timber house. Compare the sky's blue, the greens and the neutrality of the dark facade." },
+  { id: "bicycle_sky_green", name: "Bicycle, sky, green", cap: "A cyclist passing brick houses under clouds. Brick reds, greens and sky." },
   { id: "deep_blue_sky_pastel_yellow", name: "Deep blue sky, pastel yellow", cap: "A church dome and pastel facades under a deep blue sky (DaVinci Wide Gamut / Intermediate input). Compare the sky's saturation and the pale yellows." },
   { id: "red_jacket", name: "Red jacket", cap: "A red wool coat against a sandstone cliff (DaVinci Wide Gamut / Intermediate input). Median coat hue (CIELAB): Hanatos 2026 −6° (toward magenta), Athanor 2026 beta 2 14°, Arctic 2026 16°." },
   { id: "fruits_vegetables", name: "Fruits and vegetables", cap: "A market stall from above (DaVinci Wide Gamut / Intermediate input): carrots, herbs, radishes and artificial grass." },
@@ -73,7 +72,7 @@ const SAMPLES = [
   { id: "raspberries", name: "Raspberries and leaves", cap: "A ripe red raspberry, unripe berries and green leaves. Compare the red berry's hue and the greens in the defocused background." },
   { id: "goat", name: "Goat and foliage", cap: "Foliage in daylight and a near-white subject. Compare the greens and the neutrality of the fur." },
   { id: "hand_blue_cloth", name: "Hand on blue cloth", cap: "Skin beside a saturated blue cloth. Compare the blue's hue and the skin next to it." },
-  { id: "sky", name: "Sky", cap: "Blue sky and clouds (+0.8 EV). Compare the blue's hue and saturation between the clouds." },
+  { id: "sky", name: "Sky", cap: "Blue sky and clouds. Compare the blue's hue and saturation between the clouds." },
   { id: "portrait_1", name: "Portrait 1", v: true, cap: "Studio portrait, dark background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
   { id: "portrait_2", name: "Portrait 2", v: true, cap: "Teal and violet hair (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
   { id: "portrait_3", name: "Portrait 3", v: true, cap: "Studio portrait, grey background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },

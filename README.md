@@ -247,29 +247,28 @@ Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2. All renders use K
 build, `data/media/kodak_ultra_max_400_datasheet.json`; it matched the author's UltraMax negatives more closely than the
 UltraMax profile bundled with spektrafilm, and renders greens more evenly than Portra 400) printed on Kodak Portra
 Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless noted,
-identical settings for the three upsamplers, and sRGB output. Video frames are S-Log3 / S-Gamut3.Cine (exposure scaled to
-an 18 % log-average, then the stated compensation, −0.5 EV unless noted) or DaVinci Wide Gamut / Intermediate as noted,
+identical settings for the three upsamplers, and sRGB output. Video frames are S-Log3 / S-Gamut3.Cine or DaVinci Wide Gamut / Intermediate as noted,
 with no white balance. Frames © Paulo Cunha Martins - Alchemy Color, CC BY-SA 4.0, except the portraits below.
 
 An interactive three-way slider with zoom: [the comparator](https://alchemy-color.github.io/athanor/compare.html).
 
-**Greens and sky (−1 EV).** A test of green separation.
+**Greens and sky.** A test of green separation.
 ![Greens and sky](figures/samples/various_greens_sky.jpg)
 
-**Orchard, overcast (+0.2 EV).** Median grass hue (CIELAB): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026
+**Orchard, overcast.** Median grass hue (CIELAB): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026
 119°; unprocessed camera colour 126°.
 ![Orchard](figures/samples/orchard.jpg)
 
 **Quince leaves.** Glossy leaves with turquoise highlights.
 ![Quince](figures/samples/quince.jpg)
 
-**Goat, grass and hand (−1 EV).**
+**Goat, grass and hand.**
 ![Goat, grass and hand](figures/samples/goat_green_hand.jpg)
 
-**Sky, greens, dark neutral (−2 EV).**
+**Sky, greens, dark neutral.**
 ![Sky, greens, dark neutral](figures/samples/sky_greens_dark_neutral.jpg)
 
-**Bicycle, sky, green (−1.5 EV).**
+**Bicycle, sky, green.**
 ![Bicycle](figures/samples/bicycle_sky_green.jpg)
 
 **Deep blue sky, pastel yellow** (DaVinci Wide Gamut / Intermediate).
@@ -282,7 +281,7 @@ An interactive three-way slider with zoom: [the comparator](https://alchemy-colo
 **Fruits and vegetables** (DaVinci Wide Gamut / Intermediate).
 ![Fruits and vegetables](figures/samples/fruits_vegetables.jpg)
 
-**Phacelia flowers; poppy and brick wall; raspberries; goat and foliage; hand on blue cloth; sky (+0.8 EV).**
+**Phacelia flowers; poppy and brick wall; raspberries; goat and foliage; hand on blue cloth; sky.**
 ![Phacelia](figures/samples/phacelia.jpg)
 ![Poppy](figures/samples/poppy.jpg)
 ![Raspberries](figures/samples/raspberries.jpg)
