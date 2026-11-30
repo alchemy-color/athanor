@@ -3,7 +3,8 @@ Each spectrum -> its linear BT.2020 RGB under D65 -> each upsampler as spektrafi
 with a D55 white, divided by D55; Arctic / Athanor: reflectance tables, D65) -> layer exposures of 5 films (Portra 400,
 Gold 200 [datasheet builds], Vision3 500T, Vision3 250D, Velvia 50) under D65 and under a measured 2,580 K tungsten bulb.
 Error: rms over spectra, films and layers of log2(exposure_reconstructed / exposure_true), in stops. 95 % intervals:
-bootstrap over spectra (1,000 resamples). usage: bench_final.py  (env: SPEKTRA_WORK, SPEKTRA_LUTS, GE_SPECTRUM)"""
+bootstrap over spectra (1,000 resamples). usage: bench_final.py  (env: SPEKTRA_WORK, SPEKTRA_LUTS, GE_SPECTRUM;
+BENCH_LIGHTS: comma list of lights, default "D65,GE"; other names are CIE illuminants from colour, e.g. LED-RGB1, FL11)"""
 import os, sys, numpy as np, colour, warnings; warnings.filterwarnings("ignore")
 from spektrafilm.utils import spectral_upsampling as su
 from spektrafilm.utils.fast_interp_lut import apply_lut_cubic_2d
@@ -45,16 +46,19 @@ SGc = SG[np.hypot(_lab[:, 1], _lab[:, 2]) >= 4]   # chromatic patches only
 DATA = [("ISSA skin, held-out subjects", IS[te][rng.choice(te.sum(), 1000, replace=False)], "no"), ("NIST skin", z["skin_nist"], "yes"),
         ("Munsell (UEF)", z["munsell_uef"], "no"), ("Natural objects (UEF)", z["natural_uef"], "no"), ("Natural objects (Morimoto)", z["natural_morimoto"], "yes"),
         ("ColorChecker SG colours", SGc, "yes")]
+_LN = os.environ.get("BENCH_LIGHTS", "D65,GE").split(",")
+LIGHTS = [D65 if n == "D65" else GE if n == "GE" else np.nan_to_num(colour.SDS_ILLUMINANTS[n].copy().align(sh).values) for n in _LN]
 rb = np.random.default_rng(1); rows = []
+print("lights: " + " / ".join(_LN))
 print("| Spectra | n | in Athanor training | " + " | ".join(T) + " |")
 for name, S, intr in DATA:
     S = np.clip(S, 0, None); S = S[(S @ cm[:, 1]) > 0]; cells = []
     for m in T:
         R = np.clip(recon(m, S), 0, None); vals = []
-        for L in (D65, GE):
+        for L in LIGHTS:
             e2 = per_spectrum_sq(S, R, L); bs = [np.sqrt(e2[rb.integers(0, len(e2), len(e2))].mean()) for _ in range(1000)]
             vals.append((np.sqrt(e2.mean()), *np.percentile(bs, [2.5, 97.5])))
         cells.append(vals)
     rows.append((name, len(S), intr, cells))
-    print(f"| {name} | {len(S)} | {intr} | " + " | ".join(f"{c[0][0]:.3f} [{c[0][1]:.3f}-{c[0][2]:.3f}] / {c[1][0]:.3f}" for c in cells) + " |", flush=True)
+    print(f"| {name} | {len(S)} | {intr} | " + " | ".join(f"{c[0][0]:.3f} [{c[0][1]:.3f}-{c[0][2]:.3f}] / " + " / ".join(f"{v[0]:.3f}" for v in c[1:]) for c in cells) + " |", flush=True)
 np.save(os.environ.get("BENCH_OUT", "bench_final.npy"), np.array(rows, dtype=object), allow_pickle=True)

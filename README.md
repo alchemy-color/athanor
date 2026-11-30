@@ -68,6 +68,9 @@ Terms used below:
 
 All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode, which reads 380–730 nm. How the missing
 735–780 nm is filled is described in section 3 (beta 1 extended the last reading flat; beta 2 does not).
+The instrument reports 10 nm steps; readings are resampled to the 5 nm grid by linear interpolation. Against cubic or
+PCHIP interpolation this changes film-layer exposures by 0.004–0.009 stops rms (max 0.03–0.10 stops on the HR-1),
+an order of magnitude below the upsampler errors reported in section 5 (`src/interp10.py`).
 
 ![Charts](figures/charts.png)
 
@@ -328,6 +331,48 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 On the UltraMax 400 SG frames, the measured-spectra path itself misses the real negative by 0.074–0.106 D, so against
 the scans every upsampler lands within ±0.002 D of the others: the film model, not the table, limits this test.
+
+**Robustness checks (2026-11-30, beta 2.1).** Three checks were added after external review.
+
+*Narrow-band illuminants.* The spectral metric was repeated under four CIE illuminants with structured spectra:
+LED-B4 (phosphor-converted white LED), LED-V2 (violet-pumped LED), FL11 (tri-band fluorescent, narrow emission lines)
+and LED-RGB1 (three narrow-band emitters). Upsamplers are unchanged (tables are still indexed under D65); only the
+light that exposes the film differs, which isolates metameric failure of the reconstructed spectra.
+Error in stops, LED-B4 / LED-V2 / FL11 / LED-RGB1:
+
+| Spectra | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 |
+|---|---|---|---|
+| ISSA skin, held-out subjects | 0.247 / 0.141 / 0.162 / 0.274 | 0.045 / 0.071 / 0.036 / 0.052 | 0.015 / 0.025 / 0.023 / 0.015 |
+| NIST skin ᵃ | 0.246 / 0.137 / 0.153 / 0.276 | 0.035 / 0.048 / 0.034 / 0.040 | 0.015 / 0.018 / 0.023 / 0.017 |
+| Munsell (UEF) | 0.283 / 0.285 / 0.231 / 0.304 | 0.081 / 0.110 / 0.086 / 0.088 | 0.085 / 0.126 / 0.087 / 0.103 |
+| Natural objects (UEF) | 0.293 / 0.404 / 0.343 / 0.281 | 0.106 / 0.209 / 0.132 / 0.100 | 0.080 / 0.218 / 0.138 / 0.078 |
+| Natural objects (Morimoto) ᵃ | 0.325 / 0.388 / 0.321 / 0.306 | 0.158 / 0.218 / 0.172 / 0.166 | 0.115 / 0.165 / 0.116 / 0.125 |
+| ColorChecker SG colours ᵃ | 0.332 / 0.397 / 0.300 / 0.375 | 0.187 / 0.223 / 0.197 / 0.155 | 0.100 / 0.122 / 0.106 / 0.122 |
+
+ᵃ in Athanor's training (in-sample here; held-out figures under D65 are in the table above).
+The ranking under D65 and tungsten holds under these lights. Errors do not grow systematically with spectral
+structure: narrow-band light weights a few wavelengths, where reconstruction errors may be smaller or larger than their
+broadband average. LED-V2 (strong violet emission) is the hardest case for all three tables.
+
+*Cross-validated camera matrix.* In the frame test the simulated footage uses a 3 × 3 camera matrix. It was fitted on
+the spectra of the chart being evaluated; it is now also fitted on the other chart (SG ↔ HR-1, same camera, light and
+white balance) and applied out of sample. Mean rms density vs the measured-spectra path, well-registered frames:
+
+| Frames | Matrix | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 |
+|---|---|---|---|---|
+| HR-1: Portra 400, UltraMax 400 (LED), CineStill 800T (tungsten), 8 frames | in-sample | 0.051 | 0.055 | 0.049 |
+| | other chart | 0.051 | 0.062 | 0.052 |
+| SG: Gold 200 daylight, 4 frames | in-sample | 0.042 | 0.025 | 0.022 |
+| | other chart | 0.049 | 0.025 | 0.026 |
+
+An out-of-sample matrix raises the errors by up to 0.01 D. On the HR-1 frames Athanor and Hanatos are then equal
+within 0.001 D; on the SG frames Athanor and Arctic are. The frame test therefore does not separate the tables reliably;
+the spectral metric, which involves no camera, matrix or chromatic adaptation, is the primary comparison.
+
+*Scope of the frame test.* The chromatic adaptation (CAT16) in the frame test models a white-balanced camera workflow,
+not physical relighting of the scene; the spectral metric relights physically. Camera RGB density is a three-channel
+reading and does not characterise the dye spectra completely, and the A7 IV sensitivities (PhysLight) were not
+verified independently by the author.
 
 **Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 2 6.1 (beta 1 6.3), Arctic 2026 10.2 mstop. Purple
 roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.

@@ -72,6 +72,11 @@ camraw = (R * LED) @ SSF; camraw = camraw / camraw[grey] * 0.184
 XYZ_led = (R * LED) @ cm / (LED @ cm)[1]
 xy_led = colour.XYZ_to_xy(LED @ cm); XYZ65 = colour.chromatic_adaptation(XYZ_led, colour.xy_to_XYZ(xy_led), colour.xy_to_XYZ(colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]), method="Von Kries", transform="CAT16")
 M = np.linalg.lstsq(camraw, XYZ65, rcond=None)[0]
+if os.environ.get("MATRIX_CHART"):   # 2026-11-30: cross-validated matrix, fitted on ANOTHER chart's spectra (same light, camera, white balance)
+    _r2, _w2, R2 = cg(os.environ["MATRIX_CHART"]); R2 = np.array([np.interp(W, _w2, r) for r in R2]); R2 = R2 / 100 if R2.max() > 2 else R2
+    _l2 = colour.XYZ_to_Lab((R2 * _d50) @ _cm / (_d50 @ _cm)[1], colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D50"]); _g2 = int(np.argmin(np.where(np.hypot(_l2[:, 1], _l2[:, 2]) < 2, np.abs(_l2[:, 0] - 50), 99)))
+    _c2 = (R2 * LED) @ SSF; _c2 = _c2 / _c2[_g2] * 0.184; _X2 = colour.chromatic_adaptation((R2 * LED) @ cm / (LED @ cm)[1], colour.xy_to_XYZ(xy_led), colour.xy_to_XYZ(colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]), method="Von Kries", transform="CAT16")
+    M = np.linalg.lstsq(_c2, _X2, rcond=None)[0]; print(f"   matrix fitted on {os.path.basename(os.environ['MATRIX_CHART'])} ({len(R2)} patches)")
 rgb = colour.XYZ_to_RGB(camraw @ M, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
 print(f"   (camera matrix fit dE-free check: grey rgb {np.round(rgb[grey], 3).tolist()})")
 for m in methods:
