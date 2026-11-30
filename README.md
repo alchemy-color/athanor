@@ -465,6 +465,7 @@ These samples illustrate the measured differences; they are not a perceptual stu
   `src/chain/`: the film-frame evaluation. `src/roughness.py`, `src/purple_lin.py`, `src/gate.py`: roughness and
   character checks. `src/atlas_all.sh <table> <folder>`: the atlas.
 - `src/render_photos.py --film kodak_ultra_max_400_datasheet --paper kodak_portra_endura`: the image samples.
+- `src/README.md`: what every script is for (build, evaluate, figures, data readers, history).
 - `src/fetch_public_data.py`: fetches ISSA and Morimoto. NIST and UEF are fetched by hand (links in CREDITS.md).
 
 The tables are `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (current), and

@@ -13,6 +13,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 | colour-science (colorimetry, CMFs, illuminants) | Colour Developers | https://www.colour-science.org | BSD-3-Clause | dependency |
 | PhysLight camera spectral sensitivities (Sony A7 IV) | Wētā Digital / Wētā FX | https://github.com/wetadigital/physlight | Apache-2.0 | **redistributed** unmodified: `data/camera/` (NOTICE.md) |
 | Sigmoid-polynomial spectral model (rim of beta 2; own implementation from the paper) | Wenzel Jakob, Johannes Hanika, CGF 2019 | https://doi.org/10.1111/cgf.13613 | paper | method only |
+| Wavelength-sweep check and the report that led to beta 2.1 (rim discontinuities) | Johannes Hanika (Hanatos) | report to the author | idea | method only |
 | MST++ (spectral reconstruction from RGB; reviewed, not used) | Cai et al., CVPRW 2022 | https://github.com/caiyuanhao1998/MST-plus-plus | MIT | reference only |
 | Open Film Tools, camera characterization (reviewed, not used) | Andreas Karge, HdM Stuttgart | https://www.hdm-stuttgart.de (Open Film Tools) | presentation | reference only |
 
