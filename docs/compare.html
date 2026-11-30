@@ -66,9 +66,7 @@ const SAMPLES = [
   { id: "portrait_tungsten", name: "Portrait, tungsten interior", cap: "Skin under warm tungsten light (no white balance, so the warmth is kept). Light rich in red weights the long-wavelength end of the reconstructed spectra." },
   { id: "hand_blue_cloth", name: "Hand on blue cloth", cap: "Skin beside a saturated blue cloth. Compare the blue's hue and the skin next to it." },
   { id: "sky", name: "Sky", cap: "Blue sky and clouds (+0.8 EV). Compare the blue's hue and saturation between the clouds." },
-  { id: "synthetic", name: "Synthetic chart", cap: "Synthetic DaVinci Wide Gamut / Intermediate chart (hue × saturation × lightness), input gamut compression on (strength 3)." },
-  { id: "synthetic_nogc", name: "Synthetic, no gamut compression", cap: "The same chart with input gamut compression off, so colours beyond the reflectance gamut reach the upsamplers. Black regions and stepped bands are reconstruction failures." },
-  { id: "synthetic_red_crop", name: "Synthetic, red crop (no compression)", cap: "Full-resolution crop of the green-yellow-red region without gamut compression (opens at 2×). Arctic 2026 shows stepped bands and a black area; Hanatos 2026 and Athanor 2026 beta 1 show faint ridges." },
+  { id: "synthetic", name: "Synthetic chart", cap: "Synthetic DaVinci Wide Gamut / Intermediate chart (hue × saturation × lightness), with spektrafilm's default input gamut compression (strength 1), the setting Arctic 2026 is designed for. All three render the gradients smoothly." },
 ];
 const stage = document.getElementById("stage"), sizer = document.getElementById("sizer");
 const layers = [0, 1, 2].map(i => document.getElementById("L" + i)), imgs = layers.map(l => l.querySelector("img"));
