@@ -336,11 +336,16 @@ function beginMiddle(e) {
   const move = ev => { const x = (ev.clientX - r.left) / r.width, dx = x - x0;
     if (last && ev.timeStamp > last.t) v = 0.6 * v + 0.4 * (x - last.x) / ((ev.timeStamp - last.t) / 1000); last = { x, t: ev.timeStamp };
     cut = dx >= 0 ? [Math.min(c0[0] + dx, 1 - GAP), Math.min(c0[1] + dx, 1)] : [Math.max(c0[0] + dx, 0), Math.max(c0[1] + dx, GAP)];
-    home = [...cut]; layout(); const ed = edge();
+    home = [...cut]; layout(); const ed = edge(), tc = touching(); contact(tc);   // closed up at the edge: the magnet starts (same delay as joining)
     stage.classList.toggle("lock-left", ed === "left"); stage.classList.toggle("lock-right", ed === "right");
-    hint(ed ? "Release to <i>lock</i> at the edge" : "Release to spring back · let go at an edge to <i>lock</i>"); };
+    hint(tc ? (performance.now() - contactT >= MAG_MS ? "Release to <b>merge</b> at the edge" : "Hold to merge…")
+      : ed ? "Release to <i>lock</i> at the edge" : "Release to spring back · let go at an edge to <i>lock</i>"); };
   const up = () => { stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerup", up); stage.removeEventListener("pointercancel", up);
     stage.classList.remove("area-drag", "lock-left", "lock-right"); hint(null); const ed = edge();
+    if (touching()) {   // closed up against the edge: held through the magnet delay -> merged and locked there; released sooner -> springs back
+      if (contactT !== null && performance.now() - contactT >= MAG_MS) { cut = ed === "left" ? [0, GAP] : [1 - GAP, 1]; home = [...cut]; rest = null; vel = [0, 0];
+        locked = [true, true]; setAttached(true); layout(); hint("<b>Merged</b> at the edge · drag the strip to compare Hanatos | Athanor · double-click to reset", 2600); return; }
+      contact(false); vel = [0, 0]; locked = [false, false]; springBack(); return; }
     if (ed) { const t = ed === "left" ? [0, Math.max(cut[1], GAP)] : [Math.min(cut[0], 1 - GAP), 1]; locked = t.map(q => q <= GAP + 1e-6 || q >= 1 - GAP - 1e-6); vel = [0, 0]; animateTo(t, 0); hint("<i>Locked</i> at the edge · double-click to reset", 1800); return; }
     if (!last || performance.now() - last.t > 80) v = 0; vel = [v, v]; locked = [false, false]; springBack(); };
   stage.addEventListener("pointermove", move); stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
