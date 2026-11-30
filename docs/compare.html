@@ -21,45 +21,40 @@
   .layer { position: absolute; inset: 0; }
   .layer img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
   .sizer { display: block; width: 100%; visibility: hidden; }
-  .handle { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; z-index: 5; }
-  .handle::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-  .handle::after { content: ""; position: absolute; left: 4px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-  .handle.locking::before, .handle.locking::after { background: var(--accent); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 12px 2px var(--accent); }
+  /* minimal dividers: 1px line, small dot; touching -> a 3px strip between the dots, blue then orange (250 ms) */
+  .handle { position: absolute; top: 0; bottom: 0; width: 22px; margin-left: -11px; cursor: ew-resize; z-index: 5; transition: transform .18s cubic-bezier(.2,.9,.3,1.2); }
+  .handle::before { content: ""; position: absolute; left: 10.5px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.9); transition: opacity .12s, background-color .15s; }
+  .handle::after { content: ""; position: absolute; left: 6px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    transform: translateX(var(--pull, 0px)); transition: background-color .25s ease-out, scale .15s ease-out; }
+  .handle:hover::after, .handle:focus-visible::after { scale: 1.3; }
+  .handle.grabbed::after { scale: 1.4; }
+  .handle.locking::before, .handle.locking::after { background: var(--accent); }
   .stage::before, .stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .12s; }
   .stage::before { left: 0; background: linear-gradient(90deg, var(--accent), transparent); }
   .stage::after { right: 0; background: linear-gradient(270deg, var(--accent), transparent); }
   .stage.lock-left::before, .stage.lock-right::after { opacity: 1; }
   /* magnet: two dividers touching show a strip between their circles; blue on contact, orange (250 ms) once attached */
-  .pair { position: absolute; top: 0; bottom: 0; width: 12px; margin-left: -6px; z-index: 7; cursor: ew-resize; opacity: 0; pointer-events: none;
-    background: var(--accent); border-left: 1px solid rgba(255,255,255,.85); border-right: 1px solid rgba(255,255,255,.85);
-    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 70%, transparent); transition: opacity .12s, background-color .25s ease-out, box-shadow .25s ease-out; }
-  .pair::after { content: ""; position: absolute; left: 3px; top: calc(50% - 12px); width: 4px; height: 24px; border-radius: 2px;
-    background: repeating-linear-gradient(180deg, rgba(255,255,255,.95) 0 2px, transparent 2px 5px); }
+  .pair { position: absolute; top: 0; bottom: 0; width: 8px; margin-left: -4px; z-index: 9; cursor: ew-resize; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .pair::before { content: ""; position: absolute; left: 2.5px; top: 0; bottom: 0; width: 3px; background: var(--accent); transition: background-color .25s ease-out, scale .15s; }
   .stage.touch .pair { opacity: 1; }
-  .stage.magnet .pair { background: var(--magnet); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--magnet) 70%, transparent); }
+  .stage.magnet .pair::before { background: var(--magnet); }
   .stage.joined .pair { pointer-events: auto; }
-  .stage.joined .pair:hover, .pair.dragging { filter: brightness(1.12); }
-  .handle { transition: transform .18s cubic-bezier(.2,.9,.3,1.2); }
-  .handle::before { transition: opacity .12s; }
-  .handle::after { transform: translateX(var(--pull, 0px)); transition: box-shadow .25s ease-out; }
-  .stage.touch .handle { width: 18px; margin-left: -9px; z-index: 8; }
+  .stage.joined .pair:hover::before, .pair.dragging::before { scale: 1.6 1; }
+  .stage.touch .handle { z-index: 8; width: 14px; margin-left: -7px; }
+  .stage.touch .handle::after { left: 2px; }
   .stage.touch .handle::before { opacity: 0; }
-  .stage.touch .handle::after { left: 1px; }
-  .stage.touch #H1 { transform: translateX(-15px); }
-  .stage.touch #H2 { transform: translateX(15px); }
-  .stage.magnet .handle::after { box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 3px var(--magnet); }
-  /* feedback: circles grow on hover / grab; a hint chip says what release will do; pulses on attach / detach */
-  .handle::after { transition: box-shadow .25s ease-out, scale .15s ease-out; }
-  .handle:hover::after, .handle:focus-visible::after { scale: 1.2; }
-  .handle.grabbed::after { scale: 1.3; }
-  .hint { position: absolute; left: 50%; bottom: 10px; translate: -50% 6px; z-index: 9; padding: 4px 10px; border-radius: 999px;
+  .stage.touch #H1 { transform: translateX(-9px); }
+  .stage.touch #H2 { transform: translateX(9px); }
+  .stage.magnet .handle::after { background: var(--magnet); }
+  /* feedback: dots grow on hover / grab; a hint chip says what release will do; a brief widen on attach, pop on detach */
+  .hint { position: absolute; left: 50%; bottom: 10px; translate: -50% 6px; z-index: 10; padding: 4px 10px; border-radius: 999px;
     background: rgba(20,20,20,.82); color: #f4f4f2; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0;
     transition: opacity .18s, translate .18s; }
   .hint.on { opacity: 1; translate: -50% 0; }
   .hint b { color: var(--magnet); font-weight: 600; } .hint i { color: #8fbaf0; font-style: normal; font-weight: 600; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--magnet); } 100% { box-shadow: 0 0 0 14px transparent; } }
-  .pair.pulse { animation: pulse .45s ease-out; }
-  @keyframes snap { 0% { scale: 1.6; } 100% { scale: 1.3; } }
+  @keyframes pulse { 0% { scale: 1 1; } 40% { scale: 2.4 1; } 100% { scale: 1 1; } }
+  .pair.pulse::before { animation: pulse .35s ease-out; }
+  @keyframes snap { 0% { scale: 1.8; } 100% { scale: 1.4; } }
   .handle.snapped::after { animation: snap .25s ease-out; }
   .tag { position: absolute; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(20,20,20,.75); color: #f0f0f0; font-size: 12px; z-index: 4; pointer-events: none; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; color: var(--muted); }
