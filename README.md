@@ -302,6 +302,8 @@ discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Ou
 |---|---|---|
 | [![film_portra400_D55__athanor2026beta2_1.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__athanor2026beta2_1.jpg)](docs/atlas/beta2_1/film_portra400_D55__athanor2026beta2_1.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/beta2_1/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/beta2_1/film_portra400_D55__hanatos2026.jpg) |
 
+<details><summary>Show the atlas metrics, how to read the sheets, and all sheets</summary>
+
 | Metric (lower = smoother, except the last row) | Athanor 2026 beta 2.1 | Athanor 2026 beta 2 | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
 |---|---|---|---|---|---|
 | Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.55 | 0.55 | 0.46 | 0.78 |
@@ -325,6 +327,8 @@ along a ray to the locus is steeper (ray max 1.40 → 2.69, Portra 400 D55) but 
 All sheets, one folder per version (other films and lights, UltraMax 400 included for beta 2, and a characterisation
 sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
 
+</details>
+
 ### 5.2 What was tried for beta 2 and not kept
 
 <details><summary>Show the rejected variants</summary>
@@ -347,23 +351,29 @@ Each candidate was built in full and scored on everything above; the numbers are
 ### 5.3 Image samples
 
 Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2.1 (every photograph renders identically with beta 2; only
-the synthetic chart, which reaches the locus, differs). All renders use Kodak UltraMax 400 (the author's datasheet
+the synthetic chart, which reaches the locus, differs). 
+
+<details><summary>Show the render settings</summary>
+
+All renders use Kodak UltraMax 400 (the author's datasheet
 build, `data/media/kodak_ultra_max_400_datasheet.json`; it matched the author's UltraMax negatives more closely than the
 UltraMax profile bundled with spektrafilm, and renders greens more evenly than Portra 400) printed on Kodak Portra
 Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless noted,
 identical settings for the three upsamplers, and sRGB output. Video frames are S-Log3 / S-Gamut3.Cine or DaVinci Wide Gamut / Intermediate as noted,
 with no white balance. Frames © Paulo Cunha Martins - Alchemy Color, CC BY-SA 4.0, except the portraits below.
 
+</details>
+
 An interactive three-way slider with zoom: [the comparator](https://alchemy-color.github.io/athanor/compare.html).
 
 **Greens and sky.** A test of green separation.
 ![Greens and sky](figures/samples/various_greens_sky.jpg)
 
+<details><summary>Show 23 more samples (orchard, quince, sky, reds, fruit, eight portraits, synthetic chart)</summary>
+
 **Orchard, overcast.** Median grass hue (CIELAB): Athanor 2026 beta 2.1 128°, Hanatos 2026 124°, Arctic 2026
 119°; unprocessed camera colour 126°.
 ![Orchard](figures/samples/orchard.jpg)
-
-<details><summary>Show 22 more samples (foliage, sky, reds, eight portraits, synthetic chart)</summary>
 
 **Quince leaves.** Glossy leaves with turquoise highlights.
 ![Quince](figures/samples/quince.jpg)
@@ -503,13 +513,17 @@ measurements and the figures under CC BY-SA 4.0 ([LICENSE-DATA.md](LICENSE-DATA.
 (Signature Edits free RAW library, its own terms). Use is free, credit is required, and adaptations stay open. Credit:
 **Paulo Cunha Martins - Alchemy Color**, with spektrafilm by Andrea Volpato.
 
+To cite Athanor 2026, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
+
+<details><summary>Show the licence notice and trademarks</summary>
+
 Copyright (C) 2026 Paulo Cunha Martins - Alchemy Color. This program is free software: you can redistribute it and/or
 modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version
 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE).
-
-To cite Athanor 2026, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
 
 Athanor is an independent project. It is not affiliated with or endorsed by spektrafilm or Andrea Volpato, nor by any
 manufacturer named here. Kodak, Portra, UltraMax, Vision3, Fujifilm, Velvia, CineStill, X-Rite, ColorChecker, Sony and
 other product names are trademarks of their respective owners and are used only to identify the products measured or
 simulated.
+
+</details>
