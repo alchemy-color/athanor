@@ -19,6 +19,9 @@ SF = [10 ** np.nan_to_num(np.asarray(load_profile(f).data.log_sensitivity, float
       ["kodak_portra_400_datasheet", "kodak_gold_200_datasheet", "kodak_vision3_500t", "kodak_vision3_250d_5207", "fujifilm_velvia_50"]]
 T = {"Hanatos 2026": np.load(LU + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), "Arctic 2026": np.load(LU + "/arctic2026beta04_reflectance_xy_tc.npy").astype(float),
      "Athanor 2026 beta 1": np.load(LU + "/athanor2026beta1_reflectance_xy_tc.npy").astype(float)}
+if os.path.exists(LU + "/athanor2026beta2_reflectance_xy_tc.npy"): T["Athanor 2026 beta 2"] = np.load(LU + "/athanor2026beta2_reflectance_xy_tc.npy").astype(float)
+for _e in [x for x in os.environ.get("BENCH_TABLES", "").split(",") if x]: T[_e] = np.load(LU + f"/{_e}_reflectance_xy_tc.npy").astype(float)
+if os.environ.get("BENCH_ONLY"): T = {k: v for k, v in T.items() if k in os.environ["BENCH_ONLY"].split(",")}
 def recon(name, S):
     X = (S * D65) @ cm / (D65 @ cm)[1]; rgb = colour.XYZ_to_RGB(X, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
     if name.startswith("Hanatos"):

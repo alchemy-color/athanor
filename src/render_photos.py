@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.environ.get("SPEKTRA_PROJECT", "."), "tools"))
 import spektra_server as S
 S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"; S.UPSAMPLERS["athanor2026beta1"] = "athanor2026beta1"
-NAMES = {"athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
+NAMES = {"athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
 def opt(k, d): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def to_srgb(v):   # bake output: Rec.709 primaries, BT.1886 (2.4) -> sRGB encoding (same primaries)
     return colour.cctf_encoding(np.clip(v, 0, 1) ** 2.4, function="sRGB")
@@ -24,9 +24,12 @@ def lookup(T, n, x):
     return out
 out, src = sys.argv[1], sys.argv[2]; kind = opt("--input", "slog3"); wb = int(opt("--wb", "0")); ev = float(opt("--ev", "-0.5")); bl = float(opt("--bl", "0.0")); W = int(opt("--width", "480"))
 ups = opt("--ups", "athanor2026beta1").split(","); n = 49
+for _u in ups: S.UPSAMPLERS.setdefault(_u, _u)   # test tables (e.g. v_n3m) by their file id
 a = tifffile.imread(src)[..., :3]; img = a.astype(float) / float(np.iinfo(a.dtype).max)
 if "--crop" in sys.argv: x0, y0, x1, y1 = [int(v) for v in opt("--crop", "").split(",")]; img = img[y0:y1, x0:x1]
-step = max(1, img.shape[1] // W); img = img[::step, ::step]
+step = max(1, img.shape[1] // W)
+if step > 1:   # box average (large raw stills: no aliasing), then exact width
+    h, w = (img.shape[0] // step) * step, (img.shape[1] // step) * step; img = img[:h, :w].reshape(h // step, step, w // step, step, -1).mean((1, 3))
 if kind == "slog3": lin = colour.RGB_to_RGB(colour.models.log_decoding_SLog3(img), "S-Gamut3.Cine", "DaVinci Wide Gamut")
 else: lin = S.decode_cctf(img, "DaVinci Intermediate")
 if kind == "slog3":
@@ -38,7 +41,7 @@ if kind == "slog3":
 enc = colour.models.oetf_DaVinciIntermediate(np.fmax(lin, 0)) if kind == "slog3" else img
 tiles = []
 for up in ups:
-    T = np.asarray(S.bake("kodak_portra_400_datasheet", "kodak_portra_endura", up=up, n=n, ig=int(opt("--ig", "1")), igs=float(opt("--igs", "3")), bl=bl), float)
+    T = np.asarray(S.bake(opt("--film", "kodak_portra_400_datasheet"), opt("--paper", "kodak_portra_endura"), up=up, n=n, ig=int(opt("--ig", "1")), igs=float(opt("--igs", "3")), bl=bl), float)
     im = Image.fromarray((np.clip(to_srgb(lookup(T, n, enc)), 0, 1) * 255).astype(np.uint8))
     if "--tiles" in sys.argv: im.save(f"{opt('--tiles', '')}__{up}.jpg", quality=90)   # unlabelled
     if len(ups) > 1:

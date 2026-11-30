@@ -17,6 +17,7 @@
   .picker button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .stage { position: relative; width: 100%; overflow: hidden; border-radius: 6px; background: #000; touch-action: none; user-select: none; cursor: grab; }
   .stage.panning { cursor: grabbing; }
+  .stage.vertical { width: min(100%, 480px); margin: 0 auto; }
   .layer { position: absolute; inset: 0; }
   .layer img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
   .sizer { display: block; width: 100%; visibility: hidden; }
@@ -32,41 +33,56 @@
 </head>
 <body>
 <main>
-  <h1>Athanor 2026 beta 1, Hanatos 2026, Arctic 2026</h1>
+  <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
   <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
     <div class="layer" id="L0"><img alt="Hanatos 2026 render"></div>
     <div class="layer" id="L1"><img alt="Arctic 2026 render"></div>
-    <div class="layer" id="L2"><img alt="Athanor 2026 beta 1 render"></div>
-    <span class="tag" id="T0">Hanatos 2026</span><span class="tag" id="T1">Arctic 2026</span><span class="tag" id="T2">Athanor 2026 beta 1</span>
+    <div class="layer" id="L2"><img alt="Athanor 2026 beta 2 render"></div>
+    <span class="tag" id="T0">Hanatos 2026</span><span class="tag" id="T1">Arctic 2026</span><span class="tag" id="T2">Athanor 2026 beta 2</span>
     <div class="handle" id="H1" role="slider" aria-label="Boundary Hanatos 2026 | Arctic 2026" tabindex="0"></div>
-    <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic 2026 | Athanor 2026 beta 1" tabindex="0"></div>
+    <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic 2026 | Athanor 2026 beta 2" tabindex="0"></div>
   </div>
   <div class="controls">
     <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button>
     <span id="zlabel">1×</span>
   </div>
   <p class="caption" id="caption"></p>
-  <p class="settings">All renders: Kodak Portra 400 (datasheet build) printed on Kodak Portra Endura, spektrafilm via the project's
-    helper (49³ table), input gamut compression on at strength 3 unless noted, identical settings for the three upsamplers, sRGB output.
-    Camera frames: S-Log3 / S-Gamut3.Cine, exposure scaled to an 18 % log-average then −0.5 EV unless noted, no white balance.
-    Frames © Paulo Cunha Martins - Alchemy Color, CC BY-SA 4.0.</p>
+  <p class="settings">All renders: Kodak UltraMax 400 (the author's datasheet build, <code>data/media/kodak_ultra_max_400_datasheet.json</code>)
+    printed on Kodak Portra Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless
+    noted, identical settings for the three upsamplers, sRGB output. Video frames: S-Log3 / S-Gamut3.Cine (exposure scaled to an
+    18 % log-average then −0.5 EV unless noted) or DaVinci Wide Gamut / Intermediate as noted; no white balance. Frames © Paulo Cunha
+    Martins - Alchemy Color, CC BY-SA 4.0, except the eight portraits (Signature Edits free RAW library; see each caption).</p>
 </main>
 <script>
-const UPS = ["hanatos2026", "arctic", "athanor2026beta1"];
+const UPS = ["hanatos2026", "arctic", "athanor2026beta2"];
 const SAMPLES = [
-  { id: "orchard", name: "Orchard, overcast", cap: "Grass and young trees under an overcast sky (+0.2 EV). Hanatos 2026 renders the grass more yellow; Arctic 2026 and Athanor 2026 beta 1 keep it greener and close to each other." },
-  { id: "phacelia", name: "Phacelia flowers", cap: "Blue-violet flowers among green foliage. Hanatos 2026 renders the flowers bluer; Arctic 2026 and Athanor 2026 beta 1 more violet." },
-  { id: "poppy", name: "Poppy and brick wall", cap: "A saturated red poppy against foliage and brick. The three renders differ little in this frame; compare the red's hue and the gradation in its petals." },
+  { id: "various_greens_sky", name: "Greens and sky", cap: "Fields, a copse and hedges of different greens under a pale sky (−1 EV). A test of green separation: compare how far apart the yellow-greens and blue-greens stay." },
+  { id: "orchard", name: "Orchard, overcast", cap: "Grass and young trees under an overcast sky (+0.2 EV). Median grass hue (CIELAB, higher = greener): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026 119°; unprocessed camera colour 126°." },
+  { id: "quince", name: "Quince leaves", cap: "Glossy quince leaves with turquoise highlights and a fruit. Compare the specular blue-greens and the leaf greens." },
+  { id: "goat_green_hand", name: "Goat, grass and hand", cap: "A white goat on grass, fed by a hand (−1 EV). Greens, a near-white subject and skin in one frame." },
+  { id: "sky_greens_dark_neutral", name: "Sky, greens, dark neutral", cap: "Clouds, trees, grass and a near-black timber house (−2 EV). Compare the sky's blue, the greens and the neutrality of the dark facade." },
+  { id: "bicycle_sky_green", name: "Bicycle, sky, green", cap: "A cyclist passing brick houses under clouds (−1.5 EV). Brick reds, greens and sky." },
+  { id: "deep_blue_sky_pastel_yellow", name: "Deep blue sky, pastel yellow", cap: "A church dome and pastel facades under a deep blue sky (DaVinci Wide Gamut / Intermediate input). Compare the sky's saturation and the pale yellows." },
+  { id: "red_jacket", name: "Red jacket", cap: "A red wool coat against a sandstone cliff (DaVinci Wide Gamut / Intermediate input). Median coat hue (CIELAB): Hanatos 2026 −6° (toward magenta), Athanor 2026 beta 2 14°, Arctic 2026 16°." },
+  { id: "fruits_vegetables", name: "Fruits and vegetables", cap: "A market stall from above (DaVinci Wide Gamut / Intermediate input): carrots, herbs, radishes and artificial grass." },
+  { id: "phacelia", name: "Phacelia flowers", cap: "Blue-violet flowers among green foliage. Compare the flowers' blue-violet and the greens around them." },
+  { id: "poppy", name: "Poppy and brick wall", cap: "A saturated red poppy against foliage and brick. Compare the red's hue and the gradation in its petals." },
   { id: "raspberries", name: "Raspberries and leaves", cap: "A ripe red raspberry, unripe berries and green leaves. Compare the red berry's hue and the greens in the defocused background." },
   { id: "goat", name: "Goat and foliage", cap: "Foliage in daylight and a near-white subject. Compare the greens and the neutrality of the fur." },
-  { id: "portrait_daylight", name: "Portrait, overcast daylight", cap: "Skin under overcast daylight with a grey background. Compare skin hue and the neutrality of the sky and wall." },
-  { id: "portrait_tungsten", name: "Portrait, tungsten interior", cap: "Skin under warm tungsten light (no white balance, so the warmth is kept). Light rich in red weights the long-wavelength end of the reconstructed spectra." },
   { id: "hand_blue_cloth", name: "Hand on blue cloth", cap: "Skin beside a saturated blue cloth. Compare the blue's hue and the skin next to it." },
   { id: "sky", name: "Sky", cap: "Blue sky and clouds (+0.8 EV). Compare the blue's hue and saturation between the clouds." },
-  { id: "synthetic", name: "Synthetic chart", cap: "Synthetic DaVinci Wide Gamut / Intermediate chart (hue × saturation × lightness), with spektrafilm's default input gamut compression (strength 1), the setting Arctic 2026 is designed for. All three render the gradients smoothly." },
+  { id: "portrait_1", name: "Portrait 1", v: true, cap: "Studio portrait, dark background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_2", name: "Portrait 2", v: true, cap: "Teal and violet hair (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_3", name: "Portrait 3", v: true, cap: "Studio portrait, grey background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_4", name: "Portrait 4", v: true, cap: "Painted face, ochre background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_5", name: "Portrait 5", v: true, cap: "Curly hair, warm background (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_6", name: "Portrait 6", v: true, cap: "Portrait among ivy (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_7", name: "Portrait 7", v: true, cap: "Studio portrait, green eye shadow (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "portrait_8", name: "Portrait 8", v: true, cap: "Portrait among leaves (2:3 crop of a raw still, DaVinci Wide Gamut / Intermediate input). Portrait from the Signature Edits free RAW library (signatureedits.com/free-raw-photos), photographer's file, not the author's; not under this repository's licence." },
+  { id: "synthetic", name: "Synthetic chart", cap: "Synthetic DaVinci Wide Gamut / Intermediate chart (hue × saturation × lightness), with spektrafilm's default input gamut compression (strength 1), the setting Arctic 2026 is designed for." },
 ];
 const stage = document.getElementById("stage"), sizer = document.getElementById("sizer");
 const layers = [0, 1, 2].map(i => document.getElementById("L" + i)), imgs = layers.map(l => l.querySelector("img"));
@@ -85,6 +101,7 @@ function layout() {
   H.forEach((h, i) => h.setAttribute("aria-valuenow", Math.round(cut[i] * 100)));
 }
 function show(s) {
+  stage.classList.toggle("vertical", !!s.v);
   sizer.src = `img/${s.id}__${UPS[0]}.jpg`;
   imgs.forEach((im, i) => im.src = `img/${s.id}__${UPS[i]}.jpg`);
   document.getElementById("caption").textContent = s.cap;

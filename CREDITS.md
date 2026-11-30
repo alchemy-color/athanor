@@ -12,6 +12,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 | Hanatos spectral upsampling; Hanatos 2026 table (built with vkdt's 2026 tool; compared) | Johannes Hanika ("hanatos") | https://github.com/hanatos/vkdt | see vkdt's licence | compared only; not redistributed |
 | colour-science (colorimetry, CMFs, illuminants) | Colour Developers | https://www.colour-science.org | BSD-3-Clause | dependency |
 | PhysLight camera spectral sensitivities (Sony A7 IV) | Wētā Digital / Wētā FX | https://github.com/wetadigital/physlight | Apache-2.0 | **redistributed** unmodified: `data/camera/` (NOTICE.md) |
+| Sigmoid-polynomial spectral model (rim of beta 2; own implementation from the paper) | Wenzel Jakob, Johannes Hanika, CGF 2019 | https://doi.org/10.1111/cgf.13613 | paper | method only |
 | MST++ (spectral reconstruction from RGB; reviewed, not used) | Cai et al., CVPRW 2022 | https://github.com/caiyuanhao1998/MST-plus-plus | MIT | reference only |
 | Open Film Tools, camera characterization (reviewed, not used) | Andreas Karge, HdM Stuttgart | https://www.hdm-stuttgart.de (Open Film Tools) | presentation | reference only |
 
@@ -21,6 +22,8 @@ whether this repository **redistributes** it or only **references** or **fetches
 |---|---|---|---|---|
 | HR-1 (Superchroma) and ColorChecker SG chart readings, i1Pro 3, M0 | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/charts/` |
 | Camera frames used for the image samples (S-Log3, Sony A7 IV) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed** as downsized renders: `figures/samples/`, `docs/img/` |
+| Portrait samples (8 raw stills, rendered and downsized) | Signature Edits and its contributing photographers | https://www.signatureedits.com/free-raw-photos/ | Signature Edits Free Raw Files License (not CC BY-SA; its terms exclude rights in recognizable people) | **redistributed** as downsized renders in `figures/samples/portrait_*` and `docs/img/portrait_*` |
+| Kodak UltraMax 400 datasheet build (spektrafilm profile) | Paulo Cunha Martins, from Kodak's published datasheet; spektrafilm profile template by Andrea Volpato | this repository | CC BY-SA 4.0 | **redistributed**: `data/media/` |
 | Yujiled LED and GE tungsten bulb spectra and their TM-30 reports | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/illuminants/`, `figures/light_sources_tm30.png` |
 | Film chart shots (patch values from scanned negatives; no images) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/film_patches/` |
 | International Skin Spectra Archive (ISSA), 2,000 of 15,256 skin spectra | Lu, Wuerger et al., Sci. Data 12 (2025), doi:10.1038/s41597-025-04857-5 | https://doi.org/10.6084/m9.figshare.28228571.v4 | CC BY 4.0 | fetched (`src/fetch_public_data.py`) |
@@ -33,11 +36,13 @@ whether this repository **redistributes** it or only **references** or **fetches
 
 ## Data NOT used in the published table (licence)
 
-| Source | Author | Why it's out of Athanor 2026 beta 1 |
+| Source | Author | Why it's out of Athanor 2026 |
 |---|---|---|
 | UEF Munsell matt (1,269) and natural colour spectra (219) | Computational Spectral Imaging Research Group, University of Eastern Finland, https://sites.uef.fi/spectral/databases-software/ | UEF states it grants no licence for commercial use. That's incompatible with CC BY-SA, which allows commercial use. Used only as an independent **test** set in `src/bench_final.py` (fetched by the user, not redistributed). |
 | CMP DT2, ColorChecker Video / Passport, IT8.7 readings (the author's) | Paulo Cunha Martins | left out of training: cross-validation showed they hurt accuracy |
 | Raw chart photographs (ARW) | Paulo Cunha Martins | not shared (size, privacy); patch values are shared instead |
+| USGS spectral library splib07, https://doi.org/10.5066/F7RR1WDJ (public domain) | U.S. Geological Survey | not used: its download hosts block automated fetching; infrared tails come from the training sets instead |
+| ECOSTRESS spectral library, https://speclib.jpl.nasa.gov | NASA JPL / Caltech | not used: all rights reserved |
 
 ## Inspiration and thanks
 Andrea Volpato, for spektrafilm and for releasing it under terms that keep film emulation free, credited and open.

@@ -1,8 +1,8 @@
 """Held-out estimates for Athanor 2026 beta 1's training sets (licence-clean config: charts + ACES + CIE + Morimoto + NIST +
 2,000 ISSA), point solves, 5-film mean as bench_final.py: NIST and Morimoto each left out of training; SG colours by
-10-fold CV over the chart patches. usage: heldout_clean.py"""
+10-fold CV over the chart patches. usage: heldout_clean.py   (beta 2: A8_POOL=4 HELDOUT_EXTRA=--tails heldout_clean.py)"""
 import os, sys, numpy as np, warnings; warnings.filterwarnings("ignore")
-sys.argv = ["x", "--public", "--clean", "--issa", "2000"]
+sys.argv = ["x", "--public", "--clean", "--issa", "2000"] + os.environ.get("HELDOUT_EXTRA", "").split()   # beta 2: HELDOUT_EXTRA="--tails" with A8_POOL=4
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_alchemy2026_a8.py")).read().split("args = sys.argv[1:]")[0])
 b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bench_public.py")).read(); exec(b.split("z = np.load")[0].split('"""', 2)[2])
 z = np.load(os.environ.get("SPEKTRA_WORK", ".") + "/upsampler/public/public_spectra.npz"); P = {k: np.clip(z[k], 0, None) for k in ("skin_nist", "natural_morimoto")}

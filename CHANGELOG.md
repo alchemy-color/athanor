@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026 beta 2 (2026-11-30)
+- **New table** `tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` (identifier `athanor2026beta2`). Beta 1 stays in
+  `tables/` for reference.
+- **730 nm step fixed.** The i1Pro reads to 730 nm and beta 1 extended the last value flat. Missing tails are now
+  predicted from real full-range spectra by ridge regression (charts cut at 730 nm: held-out tail rms 0.042 vs 0.048
+  flat; ISSA skin cut at 700 / 740 nm, from NIST skin: 0.0035 / 0.0018 vs 0.0108 / 0.0077). 25 Morimoto records that end
+  at 730 nm and were stored as zeros beyond it (camellias, petunia, leaves) are completed the same way; they had pulled
+  the white cell's tail down (ratio to 700 nm at 735 nm: 1.01 in beta 1, 1.12 now). Cells with a step: 9.7 % → 0.1 %.
+- **Rim.** Near the spectral locus, cells are blended into smooth bounded sigmoid-polynomial spectra (after Jakob &
+  Hanika 2019, own implementation, slope-roughness penalty), then off-colour cells are projected onto their exact
+  chromaticity. In-locus mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴; LUT ray max (Portra 400, D55) 1.96 → 1.40; cells with a zero band
+  10 % → 8 %; purple roughness 5.1 → 3.5.
+- **HR-1 pooled** (the author's idea): one mean spectrum per group of HR-1 colours within ΔE00 4, groups covered by the
+  SG dropped, SG kept as measured (867 → 533 HR-1 colours). Kinks 0.048 → 0.042, near-neutral roughness 6.3 → 6.1;
+  SG cross-validated error 0.126 → 0.113, Morimoto held out 0.205 → 0.190 stops; skin, Munsell, UEF unchanged.
+- **Character checks** added (`src/gate.py` and foliage hue on rendered frames): sky chroma, green–yellow separation,
+  crimson reds, skin, real foliage. Beta 2 keeps beta 1 on all of them.
+- **Tried and not kept** (full builds, same scoring):
+  - Morimoto pooled (ΔE00 3): near-neutral 4.3 mstop, but orchard grass hue 122.2° → 117.7° (Portra 400).
+  - ISSA pooled (ΔE00 3 / 1.5): held-out skin 0.021 → 0.031 / 0.024 stops.
+  - Neighbour weight ×2: near-neutral roughness 7.1–7.2 (rougher).
+  - ColorChecker Classic pass (radial-basis correction to the 24 Classic patches of the SG): exact pass worsened skin up
+    to 0.042 stops; without the skin patches, soft fit: green–yellow span 43.8° but orchard grass 112.5° (yellower than
+    Hanatos 2026).
+- **Samples and comparator** re-rendered on the author's Kodak UltraMax 400 datasheet build (`data/media/`), with new
+  frames (greens and sky, quince, goat and hand, dark neutral, bicycle, deep blue sky, red jacket, market stall) and eight
+  portraits from the Signature Edits free RAW library (credited; not under this repository's licence). The two video
+  portraits were removed.
+- **Atlas** in one folder per version: `docs/atlas/beta2/` (with UltraMax 400) and `docs/atlas/beta1/`.
+- **Film frames** rerun for all four tables, with UltraMax 400 SG frames added.
+
 ## 2026-11-30
 - Arctic comparisons corrected to use its intended input compression (thanks to Aedan). Arctic's table is empty outside
   the spectral locus by design and relies on spektrafilm's input gamut compression. The synthetic chart is re-rendered

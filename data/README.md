@@ -7,6 +7,13 @@
 - `illuminants/GE_tungsten_2580K.cgats.txt`: the GE filament bulb (2,580 K, Ra 99.6, BabelColor CT&A, 2024-02-26).
 - `film_patches/*.npz`: per-patch camera-raw densities from the scanned negatives, registered to the charts (no images).
 
+## Film profile used for the image samples (included)
+- `media/kodak_ultra_max_400_datasheet.json`: Kodak UltraMax 400, a spektrafilm profile built by the author from Kodak's
+  published datasheet curves (characteristic curves, spectral sensitivities, dye densities), CC BY-SA 4.0 (spektrafilm
+  profile template by Andrea Volpato). The image samples and the comparator use it, printed on Kodak Portra Endura.
+  Copy it into spektrafilm's `data/profiles/` to reproduce them. Against the author's own UltraMax 400 negatives of the
+  ColorChecker SG it is closer than the UltraMax profile bundled with spektrafilm (rms density 0.074 vs 0.079, frame 4).
+
 ## Third-party, included
 - `camera/Sony_ILCE-7M4_380_780_5.json`: Sony A7 IV spectral sensitivities, Wētā Digital (PhysLight, "lightsaber" rig), Apache-2.0, unmodified.
 

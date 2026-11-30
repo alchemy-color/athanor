@@ -1,27 +1,30 @@
 # Athanor 2026: a reflectance upsampling table for spectral film simulation
 
-Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 1.
+Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 2.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
-> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 1
-> [![Three-way comparator](figures/samples/orchard.jpg)](https://alchemy-color.github.io/athanor/compare.html)
+> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2
+> [![Three-way comparator](figures/samples/various_greens_sky.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
 > **[Open the comparator](https://alchemy-color.github.io/athanor/compare.html)**: drag two boundaries across the
-> three renders of each sample, and zoom and pan into detail (nine photographs and the synthetic chart). The page is also in the repository as [docs/compare.html](docs/compare.html) and works offline when opened
-> from a downloaded copy.
-> Static side-by-side images are in [section 5.2](#52-image-samples).
+> three renders of each sample, and zoom and pan into detail (landscapes, foliage, reds, skin, eight portraits and a
+> synthetic chart, all on the author's Kodak UltraMax 400 build). The page is also in the repository as
+> [docs/compare.html](docs/compare.html) and works offline when opened from a downloaded copy.
+> Static side-by-side images are in [section 5.3](#53-image-samples).
 
 ## Abstract
 
-Athanor 2026 beta 1 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
+Athanor 2026 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
 with the spectral film simulation [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato. It is
 built from spectrophotometer measurements of colour charts, public natural-object and skin reflectance sets, and
 standard training spectra. We evaluate it by how closely the reconstructed spectra reproduce the film-layer exposures
-of the measured spectra, for five film stocks under daylight and tungsten light, and against chart negatives shot on
-film. Compared with Hanatos 2026 and Arctic 2026 (beta 04), beta 1 has lower error on skin and on ColorChecker SG
-colours, and higher error on the University of Eastern Finland (UEF) Munsell and natural-object sets and on the Morimoto
-natural-object set when held out. Its near-neutral roughness lies between the two.
+of the measured spectra, for five film stocks under daylight and tungsten light, against chart negatives shot on film,
+and with a set of character checks (sky, foliage, green–yellow separation, crimson reds, skin) that a candidate must pass.
+Compared with Hanatos 2026 and Arctic 2026 (beta 04), Athanor has lower error on skin and on ColorChecker SG colours,
+and higher error on the University of Eastern Finland (UEF) Munsell and natural-object sets. **Beta 2** keeps beta 1's
+rendering and fixes three of its faults: the step at 730 nm (the end of the spectrophotometer's range), the colour error
+along the spectral locus (mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴), and part of the roughness (kinks −13 %, purple roughness −31 %).
 
 ## 1. Background
 
@@ -42,18 +45,19 @@ Terms used below:
 
 ## 2. Data
 
-All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode (380–730 nm, 10 nm; flat extension to 780 nm).
+All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode, which reads 380–730 nm. How the missing
+735–780 nm is filled is described in section 3 (beta 1 extended the last reading flat; beta 2 does not).
 
 ![Charts](figures/charts.png)
 
-| Set | Spectra | Role in beta 1 | Licence |
+| Set | Spectra | Role in beta 2 | Licence |
 |---|---|---|---|
-| Superchroma HR-1 (author's measurement) | 1,131 (867 used; near-neutrals with C\*ab < 4 removed) | training | CC BY-SA 4.0 |
-| X-Rite ColorChecker SG (author's measurement) | 140 (81 colours + the 6 Classic greys) | training; the 6 greys are the grey reference | CC BY-SA 4.0 |
+| Superchroma HR-1 (author's measurement) | 1,131 (867 after removing near-neutrals with C\*ab < 4), pooled into 533 | training | CC BY-SA 4.0 |
+| X-Rite ColorChecker SG (author's measurement) | 140 (81 colours + the 6 Classic greys), kept as measured | training; the 6 greys are the grey reference | CC BY-SA 4.0 |
 | CMP DT2, ColorChecker Video and Passport, IT8.7 (author's measurements) | 522, 70, 50, 288 | not used: lowered cross-validated accuracy (DT2, Passport), near-duplicates (Video), photographic dyes (IT8.7) | — |
 | RAW to ACES training spectra | 190 | training | A.M.P.A.S. (via colour-science) |
 | CIE 224:2017 colour fidelity samples | 99 | training | via colour-science (BSD-3) |
-| Morimoto et al., natural objects, v1.2 | 359 | training | CC BY 4.0 |
+| Morimoto et al., natural objects, v1.2 | 359 (25 end at 730 nm; completed, section 3) | training | CC BY 4.0 |
 | NIST human skin reflectance | 100 | training | NIST data |
 | International Skin Spectra Archive (ISSA) | 2,000 of 12,215 records from 80 % of subjects | training; the other 20 % of subjects are a test set | CC BY 4.0 |
 | UEF Munsell matt; UEF natural colours | 1,269; 219 | test only (UEF grants no licence for commercial use) | UEF terms |
@@ -61,7 +65,8 @@ All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode (380–
 Film data: Kodak Portra 400, Gold 200, UltraMax 400 and CineStill 50D / 400D / 800T (Vision3 50D / 250D / 500T) were shot
 against the charts and the negatives digitised as camera raw with a Sony A7 IV (spectral sensitivities from Wētā
 Digital's PhysLight). One Gold 200 roll was shot in direct sun, modelled as D55. Patch values extracted from the scans
-are in `data/film_patches/` (no images).
+are in `data/film_patches/` (no images). The author's UltraMax 400 datasheet build, used for the image samples, is in
+`data/media/`.
 
 **Light sources.** Both lamps were measured by the author on 2024-02-27 (spectra in `data/illuminants/`; reports from
 BabelColor CT&A 6.0.7, IES TM-30-20 and CIE 13.3-1995):
@@ -83,21 +88,40 @@ regions matter, the measured spectra are used in the simulations rather than CIE
 ## 3. Method
 
 1. **Training spectra** are the sets marked "training" above, each normalised to X+Y+Z = 1 under D65.
-2. **Per-cell solution.** For each chromaticity cell, a local prior is formed in log-reflectance space from the 80
+2. **Tails beyond the i1Pro range (new in beta 2).** The i1Pro stops at 730 nm and ISSA records stop at 700 or 740 nm.
+   Beta 1 repeated the last value up to 780 nm, which left a step at 730 nm in 9.7 % of the table's cells. Beta 2
+   predicts each missing tail from the shape of the last 150 nm, by ridge regression trained on full-range spectra
+   (Morimoto, NIST, ACES and CIE sets; for ISSA skin, on NIST skin only). On held-out library spectra the predicted tail
+   is closer to the truth than the flat extension (rms reflectance 0.042 vs 0.048 for charts cut at 730 nm;
+   0.0035 vs 0.0108 for skin cut at 700 nm). A data fault was found on the way: 25 of the 359 Morimoto records (camellias,
+   petunia, leaves) end at 730 nm and are stored as zero beyond it; they are completed the same way. Cells with a 730 nm
+   step: 9.7 % → 0.1 %. Code: [src/tails.py](src/tails.py).
+3. **HR-1 pooling (new in beta 2).** Dense charts give a cell's neighbourhood near-identical colours with different
+   spectra; the solution then flips between them from cell to cell, which shows as fine ripples (kinks). The HR-1 is
+   pooled into one mean spectrum per group of colours within ΔE00 4 (average-linkage clustering); groups that the SG
+   already covers within that distance are dropped, and the SG is kept as measured. The mean spectrum has exactly the
+   mean colour, so pooling costs no colour accuracy. 867 HR-1 colours → 533. Switch: `A8_POOL=4`.
+4. **Per-cell solution.** For each chromaticity cell, a local prior is formed in log-reflectance space from the 80
    training spectra nearest in chromaticity (12 principal components; local covariance shrunk 25 % toward the global
    one). The spectrum is the prior's most probable member that reproduces the cell's chromaticity exactly (sequential
    quadratic programming). Where the solver does not converge, mostly outside the spectral locus, an earlier table
    built by the same approach from the author's charts fills in.
-3. **Constrained smoothing.** Every cell is relaxed toward the mean of its four neighbours with a pull λ = 0.3 toward its
-   own solution, and projected back onto its exact XYZ and non-negativity (300 iterations). Cell-by-cell solutions
-   otherwise differ enough between neighbours to band in a 3D LUT.
-4. **Saturated purples.** In the non-spectral hue wedge (seen from the D65 white, between the 380 nm and 700 nm ends of
+5. **Constrained smoothing.** Every cell is relaxed toward the mean of its four neighbours with a pull λ = 0.3 toward its
+   own solution, and projected back onto its exact XYZ and non-negativity (300 iterations).
+6. **Saturated purples.** In the non-spectral hue wedge (seen from the D65 white, between the 380 nm and 700 nm ends of
    the locus) and beyond 60 % of the distance to the purple line, cells are blended toward a table trained on the charts
-   and the ACES / CIE sets only, which is smoother there. Both tables give each cell the same XYZ, so colours are kept.
-5. Settings (12 components, 80 neighbours, 25 % shrinkage) were held at their initial values: a grid over 8–16, 40–160
+   and the ACES / CIE sets only, which is smoother there. Both tables give each cell the same XYZ.
+7. **Rim (new in beta 2).** Near the spectral locus (from 90 % to 99 % of the way from white), cells are blended into a
+   smooth bounded spectrum: the sigmoid-polynomial model of Jakob & Hanika (2019), R(λ) = S(c₀ + c₁t + c₂t²), written from
+   the paper and fitted per cell to the cell's chromaticity with a slope-roughness penalty (batched Levenberg–Marquardt,
+   continued outward from white). No values from other tables are used. Code: [src/rim.py](src/rim.py).
+8. **Colour fix (new in beta 2).** Cells whose colour is off by more than 10⁻⁴ in xy are projected onto their exact
+   chromaticity (minimum-norm change, R ≥ 0); exact cells are untouched. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2
+   6.2·10⁻⁴. Code: [src/fixcolour.py](src/fixcolour.py).
+9. Settings (12 components, 80 neighbours, 25 % shrinkage) were held at their initial values: a grid over 8–16, 40–160
    and 10–50 % changed cross-validated error by less than 0.008 stops.
 
-Beta 1 corresponds to internal build alpha 11, the licence-clean variant of alpha 10 (alpha 10 also used the UEF sets).
+Beta 1 corresponds to internal build alpha 11; it is kept in `tables/` for reference.
 
 ## 4. Evaluation
 
@@ -118,35 +142,56 @@ greys (HR-1 frames). Reported: the rms density difference between the upsampler 
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
 the D65 white, in milli-stops: a proxy for banding in smooth gradients.
 
+**Character checks (new for beta 2).** A smoother candidate is rejected if it loses what beta 1 renders well
+([src/gate.py](src/gate.py), plus measurements on the rendered samples). On Portra 400 under D65, through each table:
+sky chroma of five sRGB sky blues; the film-hue span from sRGB yellow to green; the film hue of crimson and rose reds
+(sRGB hue 340–350°, where Hanatos turns magenta); held-out ISSA skin; and the median hue of real foliage in two rendered
+frames (orchard grass, phacelia leaves), on Portra 400 and UltraMax 400. The foliage check was added after a pooled
+variant passed the synthetic checks but yellowed real grass by 5°.
+
+| Check (Portra 400, D65) | Hanatos 2026 | Arctic 2026 | Athanor beta 1 | Athanor beta 2 |
+|---|---|---|---|---|
+| Sky chroma (stops) | 1.68 | 1.09 | 1.26 | 1.24 |
+| Yellow → green film-hue span | 40.0° | 43.0° | 42.9° | 41.2° |
+| Crimson film hue (lower = more magenta) | 5.0° | 17.0° | 15.8° | 17.1° |
+| Orchard grass hue, Portra 400 / UltraMax 400 ᵈ (camera: 125.6°) | 114.9° / 121.9° | 114.0° / 117.5° | 122.2° / 125.5° | 122.5° / 125.6° |
+
+ᵈ spektrafilm's bundled UltraMax 400 profile; the samples in 5.3 use the author's datasheet build.
+
 ## 5. Results
 
 ![Benchmark](figures/benchmark.png)
 
 Error in stops, D65 / tungsten, [95 % interval at D65]:
 
-| Spectra | n | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 1 |
-|---|---|---|---|---|
-| ISSA skin, held-out subjects | 1,000 | 0.146 [0.146–0.147] / 0.175 | 0.063 [0.061–0.065] / 0.064 | 0.021 [0.020–0.022] / 0.019 |
-| NIST skin | 100 | 0.143 [0.142–0.144] / 0.174 | 0.044 [0.039–0.049] / 0.047 | 0.020 / 0.021 ᵃ |
-| Munsell (UEF) | 1,269 | 0.276 [0.268–0.283] / 0.285 | 0.100 [0.095–0.104] / 0.107 | 0.112 [0.108–0.117] / 0.112 |
-| Natural objects (UEF) | 219 | 0.418 [0.385–0.450] / 0.322 | 0.223 [0.202–0.245] / 0.160 | 0.247 [0.222–0.270] / 0.160 |
-| Natural objects (Morimoto) | 359 | 0.398 [0.375–0.424] / 0.314 | 0.193 [0.177–0.208] / 0.179 | 0.205 / 0.203 ᵃ |
-| ColorChecker SG colours | 81 | 0.395 [0.351–0.437] / 0.389 | 0.183 [0.157–0.208] / 0.166 | 0.126 / 0.134 ᵇ |
+| Spectra | n | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 1 | Athanor 2026 beta 2 |
+|---|---|---|---|---|---|
+| ISSA skin, held-out subjects | 1,000 | 0.146 [0.146–0.147] / 0.175 | 0.063 [0.061–0.065] / 0.064 | 0.021 [0.020–0.022] / 0.019 | 0.021 [0.020–0.022] / 0.018 |
+| NIST skin | 100 | 0.143 [0.142–0.144] / 0.174 | 0.044 [0.039–0.049] / 0.047 | 0.020 / 0.021 ᵃ | 0.020 / 0.020 ᵃ |
+| Munsell (UEF) | 1,269 | 0.276 [0.269–0.283] / 0.285 | 0.100 [0.095–0.104] / 0.107 | 0.112 [0.108–0.117] / 0.112 | 0.112 [0.108–0.116] / 0.111 |
+| Natural objects (UEF) | 219 | 0.418 [0.385–0.450] / 0.322 | 0.223 [0.201–0.242] / 0.160 | 0.247 [0.222–0.272] / 0.160 | 0.243 [0.219–0.267] / 0.155 |
+| Natural objects (Morimoto) | 359 | 0.398 [0.373–0.423] / 0.314 | 0.193 [0.179–0.208] / 0.179 | 0.205 / 0.203 ᵃ | 0.190 / 0.187 ᵃ |
+| ColorChecker SG colours | 81 | 0.395 [0.353–0.438] / 0.389 | 0.183 [0.156–0.211] / 0.166 | 0.126 / 0.134 ᵇ | 0.113 / 0.123 ᵇ |
 
 ᵃ held out of training. ᵇ 10-fold cross-validation over the chart patches.
 
-**Film frames** (rms density, upsampler vs measured-spectra path):
+**Film frames** (rms density, upsampler vs measured-spectra path; one value per frame):
 
-| Film, light, chart | Frames | Arctic 2026 | Athanor 2026 beta 1 |
-|---|---|---|---|
-| Portra 400, GE tungsten, SG | 3 | 0.024 / 0.033 / 0.043 | 0.028 / 0.036 / 0.046 |
-| Gold 200, daylight, SG | 2 | 0.012 / 0.015 | 0.012 / 0.013 |
-| Portra 400, LED, HR-1 ᶜ | 2 | 0.025 / 0.031 | 0.021 / 0.027 |
-| CineStill 800T, GE tungsten, HR-1 ᶜ | 2 | 0.080 / 0.092 | 0.072 / 0.083 |
+| Film, light, chart | Hanatos 2026 | Arctic 2026 | Athanor beta 1 | Athanor beta 2 |
+|---|---|---|---|---|
+| Portra 400, GE tungsten, SG | 0.031 / 0.037 / 0.045 | 0.024 / 0.031 / 0.039 | 0.028 / 0.034 / 0.042 | 0.028 / 0.035 / 0.043 |
+| Gold 200, daylight, SG | 0.025 / 0.041 / 0.028 / 0.037 | 0.012 / 0.026 / 0.015 / 0.023 | 0.012 / 0.023 / 0.013 / 0.020 | 0.012 / 0.023 / 0.014 / 0.021 |
+| UltraMax 400, LED, SG | 0.023 / 0.028 | 0.017 / 0.022 | 0.016 / 0.021 | 0.016 / 0.021 |
+| Portra 400, LED, HR-1 ᶜ | 0.021 / 0.027 / 0.031 | 0.016 / 0.025 / 0.031 | 0.013 / 0.021 / 0.027 | 0.015 / 0.023 / 0.029 |
+| CineStill 800T, GE tungsten, HR-1 ᶜ | 0.075 / 0.085 | 0.080 / 0.092 | 0.072 / 0.083 | 0.073 / 0.083 |
 
-ᶜ the HR-1 is in Athanor's training data. Hanatos 2026 was not run through the film chain.
+ᶜ the HR-1 is in Athanor's training data; beta 2 pools it, so its in-sample HR-1 advantage over beta 1 is smaller.
 
-**Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 1 6.3, Arctic 2026 10.2 mstop.
+On the UltraMax 400 SG frames, the measured-spectra path itself misses the real negative by 0.074–0.106 D, so against
+the scans every upsampler lands within ±0.002 D of the others: the film model, not the table, limits this test.
+
+**Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 2 6.1 (beta 1 6.3), Arctic 2026 10.2 mstop. Purple
+roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.
 
 ![Roughness](figures/roughness.png)
 
@@ -156,77 +201,112 @@ Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixl
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
 [src/atlas.py](src/atlas.py). Click a sheet to open it.
 
-| Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
+| Athanor 2026 beta 2 | Arctic 2026 beta 04 | Hanatos 2026 |
 |---|---|---|
-| [![film_portra400_D55__athanor2026beta1.jpg](docs/atlas/thumbs/film_portra400_D55__athanor2026beta1.jpg)](docs/atlas/film_portra400_D55__athanor2026beta1.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/film_portra400_D55__hanatos2026.jpg) |
+| [![film_portra400_D55__athanor2026beta2.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__athanor2026beta2.jpg)](docs/atlas/beta2/film_portra400_D55__athanor2026beta2.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/beta2/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/beta2/film_portra400_D55__hanatos2026.jpg) |
 
-| Metric (lower = smoother, except the last row) | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
-|---|---|---|---|
-| Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.46 | 0.78 |
-| LUT stretch, inner p99 | 0.20 | 0.19 | 0.47 |
-| Kinks, inner p99 | 0.048 | 0.083 | 0.273 |
-| Spectral twin, inner p99 | 0.21 | 0.32 | 0.42 |
-| Path LUT peak (skin → vegetation) | 0.122 | 0.129 | 0.118 |
-| Cells with a zero band (R = 0) | 10 % | 50 % | 1 % |
+| Metric (lower = smoother, except the last row) | Athanor 2026 beta 2 | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
+|---|---|---|---|---|
+| Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.55 | 0.46 | 0.78 |
+| LUT stretch, inner p99 | 0.20 | 0.20 | 0.19 | 0.47 |
+| Kinks, inner p99 | 0.042 | 0.048 | 0.083 | 0.273 |
+| Spectral twin, inner p99 | 0.23 | 0.21 | 0.32 | 0.42 |
+| Path LUT peak (skin → vegetation) | 0.125 | 0.122 | 0.129 | 0.118 |
+| Cells with a zero band (R = 0) | 8 % | 10 % | 50 % | 1 % |
 
 **How to read the sheets.** Each map is drawn over the table's own chromaticity square. A film layer's exposure is split
 into a *colour part* (what any spectrum of that colour gives) and a *LUT part* (what this table's choice of spectrum adds).
 *Stretch* is how fast log₂ exposure changes across colours; *kinks* are sudden changes of that rate; *R = 0* marks
 wavelengths where a spectrum is zero. "Inner" values are taken inside the sRGB triangle.
 
-In this comparison, Arctic is smoother in film stretch and Athanor has fewer kinks and far fewer zero bands; Hanatos has
-the fewest zero bands but the most stretch and kinks. Athanor 2026 beta 1 also shows a thin rim along the spectral locus
-where its colour is not reproduced exactly, and a step at 730 nm in its spectra (the end of the i1Pro range).
+Arctic is smoother in film stretch; Athanor has fewer kinks and far fewer zero bands; Hanatos has the fewest zero bands
+but the most stretch and kinks. Beta 2 removes beta 1's thin rim of colour error along the spectral locus and its step at
+730 nm; its fine ripples are thinner but not gone.
 
-More sheets (other films and lights, and a characterization sheet per table): [docs/atlas/](docs/atlas/).
+All sheets, one folder per version (other films and lights, UltraMax 400 included for beta 2, and a characterisation
+sheet per table): [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
 
-### 5.2 Image samples
+### 5.2 What was tried for beta 2 and not kept
 
-Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 1. All renders use Kodak Portra 400 (datasheet build) printed on
-Kodak Portra Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless
-noted, identical settings for the three upsamplers, and sRGB output. The camera frames are S-Log3 / S-Gamut3.Cine, with
-exposure scaled to an 18 % log-average and then −0.5 EV unless noted, and no white balance. Frames © Paulo Cunha Martins -
-Alchemy Color, CC BY-SA 4.0.
+Each candidate was built in full and scored on everything above; the numbers are in [CHANGELOG.md](CHANGELOG.md).
+
+- **Pooling the dense natural sets too (Morimoto, ISSA).** Smoothest near neutral (4.3–4.6 mstop), but pooling Morimoto
+  averages individual leaf spectra away and yellowed real foliage by about 5° on both films; pooling ISSA worsened
+  held-out skin (0.021 → 0.024–0.031 stops).
+- **A wider neighbour weight** (twice the kernel width): rougher, not smoother.
+- **A ColorChecker Classic pass** (the author's idea: the Classic inside the SG is the most trusted reference, so pin the
+  finished table to its 24 patches by a smooth radial-basis correction of the log spectra). An exact pass imprinted the
+  Classic's pigments: skin worsened up to 0.042 stops, because the Classic "skin" patches are pigments, not skin. Without
+  the two skin patches and as a soft fit it passed the synthetic checks and widened green–yellow separation, but it
+  yellowed real foliage by about 10° (the Classic "foliage" patch is a pigment that does not behave like a leaf on film).
+  Code kept as [src/anchor.py](src/anchor.py).
+
+### 5.3 Image samples
+
+Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2. All renders use Kodak UltraMax 400 (the author's datasheet
+build, `data/media/kodak_ultra_max_400_datasheet.json`; it matched the author's UltraMax negatives more closely than the
+UltraMax profile bundled with spektrafilm, and renders greens more evenly than Portra 400) printed on Kodak Portra
+Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless noted,
+identical settings for the three upsamplers, and sRGB output. Video frames are S-Log3 / S-Gamut3.Cine (exposure scaled to
+an 18 % log-average, then the stated compensation, −0.5 EV unless noted) or DaVinci Wide Gamut / Intermediate as noted,
+with no white balance. Frames © Paulo Cunha Martins - Alchemy Color, CC BY-SA 4.0, except the portraits below.
 
 An interactive three-way slider with zoom: [the comparator](https://alchemy-color.github.io/athanor/compare.html).
 
-**Orchard, overcast (+0.2 EV).** Hanatos 2026 renders the grass more yellow. Arctic 2026 and Athanor 2026 beta 1 keep it
-greener and close to each other.
+**Greens and sky (−1 EV).** A test of green separation.
+![Greens and sky](figures/samples/various_greens_sky.jpg)
+
+**Orchard, overcast (+0.2 EV).** Median grass hue (CIELAB): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026
+119°; unprocessed camera colour 126°.
 ![Orchard](figures/samples/orchard.jpg)
 
-**Phacelia flowers.** Hanatos 2026 renders the flowers bluer; Arctic 2026 and Athanor 2026 beta 1 render them more violet.
+**Quince leaves.** Glossy leaves with turquoise highlights.
+![Quince](figures/samples/quince.jpg)
+
+**Goat, grass and hand (−1 EV).**
+![Goat, grass and hand](figures/samples/goat_green_hand.jpg)
+
+**Sky, greens, dark neutral (−2 EV).**
+![Sky, greens, dark neutral](figures/samples/sky_greens_dark_neutral.jpg)
+
+**Bicycle, sky, green (−1.5 EV).**
+![Bicycle](figures/samples/bicycle_sky_green.jpg)
+
+**Deep blue sky, pastel yellow** (DaVinci Wide Gamut / Intermediate).
+![Deep blue sky](figures/samples/deep_blue_sky_pastel_yellow.jpg)
+
+**Red jacket** (DaVinci Wide Gamut / Intermediate). Median coat hue (CIELAB): Hanatos 2026 −6° (toward magenta), Athanor
+2026 beta 2 14°, Arctic 2026 16°.
+![Red jacket](figures/samples/red_jacket.jpg)
+
+**Fruits and vegetables** (DaVinci Wide Gamut / Intermediate).
+![Fruits and vegetables](figures/samples/fruits_vegetables.jpg)
+
+**Phacelia flowers; poppy and brick wall; raspberries; goat and foliage; hand on blue cloth; sky (+0.8 EV).**
 ![Phacelia](figures/samples/phacelia.jpg)
-
-**Poppy and brick wall.** Small differences in the red's hue and petal gradation.
 ![Poppy](figures/samples/poppy.jpg)
-
-**Raspberries and leaves.** Red berry hue and background greens.
 ![Raspberries](figures/samples/raspberries.jpg)
-
-**Goat and foliage.** Greens and a near-white subject.
 ![Goat](figures/samples/goat.jpg)
-
-**Portrait, overcast daylight.** Skin hue against a grey background.
-![Portrait, daylight](figures/samples/portrait_daylight.jpg)
-
-**Portrait, tungsten interior** (no white balance). Light rich in red weights the long-wavelength end of the
-reconstructed spectra.
-![Portrait, tungsten](figures/samples/portrait_tungsten.jpg)
-
-**Hand on blue cloth.** A saturated blue next to skin.
 ![Hand on blue cloth](figures/samples/hand_blue_cloth.jpg)
-
-**Sky (+0.8 EV).** Blue between clouds.
 ![Sky](figures/samples/sky.jpg)
 
+**Portraits** (2:3 crops of raw stills, DaVinci Wide Gamut / Intermediate). These eight photographs are from the
+[Signature Edits free RAW library](https://www.signatureedits.com/free-raw-photos/), by its contributing photographers;
+they are not the author's work and are not covered by this repository's licence. Credit: Signature Edits and the
+photographers.
+
+| | |
+|---|---|
+| ![Portrait 1](figures/samples/portrait_1.jpg) | ![Portrait 2](figures/samples/portrait_2.jpg) |
+| ![Portrait 3](figures/samples/portrait_3.jpg) | ![Portrait 4](figures/samples/portrait_4.jpg) |
+| ![Portrait 5](figures/samples/portrait_5.jpg) | ![Portrait 6](figures/samples/portrait_6.jpg) |
+| ![Portrait 7](figures/samples/portrait_7.jpg) | ![Portrait 8](figures/samples/portrait_8.jpg) |
+
 **Synthetic chart** (DaVinci Wide Gamut / Intermediate; hue × saturation × lightness), with spektrafilm's default input
-gamut compression (strength 1), the setting Arctic is designed for. The three renders are smooth; in the saturated
-reds the pixel-to-pixel roughness is similar (Arctic 2026 30.9, Athanor 2026 beta 1 30.0, Hanatos 2026 35.1; mean
-absolute Laplacian ×1000 over red pixels), and none shows banding.
+gamut compression (strength 1), the setting Arctic is designed for.
 ![Synthetic](figures/samples/synthetic.jpg)
 
-These samples illustrate the measured differences; they are not a perceptual study. At normal saturation, the three
-renders differ little in most frames.
+These samples illustrate the measured differences; they are not a perceptual study.
 
 ## 6. Limitations
 
@@ -235,44 +315,48 @@ renders differ little in most frames.
 - **Arctic's training data is not documented here.** Its scores may include sets it was trained on.
 - **Some of Athanor's numbers are in-sample.** The SG and HR-1 film frames use charts in Athanor's training data.
   Held-out figures are given where they could be computed.
-- **The test sets are small.** The film-frame comparison covers few frames (2–3 per condition). The UEF natural set has
+- **The test sets are small.** The film-frame comparison covers few frames (2–4 per condition). The UEF natural set has
   219 spectra, so its interval is wide (±0.02 stops).
-- **Upsamplers don't separate on the SG under tungsten.** Under the GE bulb, Portra 400 SG frames show a residual film-model
-  error (about 0.04 D with measured spectra) larger than the differences between upsamplers. The chain fits best when
-  Portra's layers are assumed balanced near 5,000 K rather than the D55 in its profiles (below). That is a film-profile
-  matter, not an upsampler one.
-- **The spectral range ends at 730 nm.** The i1Pro measures 380–730 nm, and values beyond are extended flat.
-- **Beta 1 excludes the UEF sets for licence reasons.** An internal build that included them (alpha 10) scored 0.082 on
-  Munsell and 0.231 on UEF natural objects, indicating that these sets carry information beta 1 lacks.
+- **The film model limits the film-frame test.** With measured spectra the chain still misses real negatives by
+  0.04–0.1 D, more than the differences between upsamplers. That is a film-profile matter, not an upsampler one.
+- **Beyond 730 nm the tails are predicted, not measured.** Their error on held-out spectra is about 0.04 in reflectance
+  for charts; infrared-sensitive films would need measurements to 900 nm or more.
+- **Fine ripples remain** inside the sRGB triangle (kinks 0.042). Removing more of them by pooling cost foliage greens
+  or skin (section 5.2).
+- **The UEF sets are excluded for licence reasons.** An internal build that included them scored 0.082 on Munsell and
+  0.231 on UEF natural objects, indicating that these sets carry information Athanor lacks.
 
 ![Portra balance](figures/portra_balance.png)
 
 ## 7. Future work
 
 - More natural-object spectra under licences compatible with share-alike use, or a licence for the UEF sets.
+- Natural-object and foliage spectra measured beyond 730 nm.
+- A film model close enough to real negatives that film frames can choose between tables.
 - An objective that weights film sensitivities directly, not only colour reproduction.
-- Smoothing that varies with the density of training data.
-- Measurements beyond 730 nm for infrared-sensitive films.
 - A self-contained configuration for the scripts.
 
 ## 8. Reproduction
 
-- `src/build_alchemy2026_a8.py --public --clean --issa 2000`: per-cell solution (`--cv K` for cross-validation).
-- `src/smooth_all_a7.py <raw> 0.3 300 <out>`: smoothing; `src/blend_purple.py 0.6 0.2 <out>`: the purple step.
-- `src/bench_final.py`, `src/heldout_clean.py`: the spectral evaluation. `src/chain/`: the film-frame evaluation.
-  `src/roughness.py`, `src/purple_lin.py`: roughness checks.
+- `src/build_beta2.sh`: the whole beta 2 build (environment `PY`, `SPEKTRA_LUTS`, `SPEKTRA_WORK`, `SPEKTRA_PROJECT`):
+  per-cell solution (`src/build_alchemy2026_a8.py --public --clean --issa 2000 --tails`, HR-1 pooled with `A8_POOL=4`),
+  smoothing (`src/smooth_all_a7.py`), the purple step (`src/blend_purple.py`), the rim (`src/rim.py`) and the colour fix
+  (`src/fixcolour.py`). `src/build_var.sh <tag>` builds test variants (`A8_POOL`, `A8_POOL_NAT`, `A8_POOL_ISSA`, `A8_BW`).
+- `src/bench_final.py`, `src/heldout_clean.py` (beta 2: `A8_POOL=4 HELDOUT_EXTRA=--tails`): the spectral evaluation.
+  `src/chain/`: the film-frame evaluation. `src/roughness.py`, `src/purple_lin.py`, `src/gate.py`: roughness and
+  character checks. `src/atlas_all.sh <table> <folder>`: the atlas.
+- `src/render_photos.py --film kodak_ultra_max_400_datasheet --paper kodak_portra_endura`: the image samples.
 - `src/fetch_public_data.py`: fetches ISSA and Morimoto. NIST and UEF are fetched by hand (links in CREDITS.md).
-- `src/render_charts.py`, `src/make_figures.py`: figures.
-- Paths come from environment variables: `SPEKTRA_WORK`, `SPEKTRA_PROJECT` and `SPEKTRA_LUTS` (spektrafilm's
-  `spectral_upsampling` folder).
 
-The table is `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}`. Copy both files into spektrafilm's
+The tables are `tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` (current) and
+`tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}` (previous). Copy both files of a table into spektrafilm's
 `data/luts/spectral_upsampling/`.
 
 ## 9. References
 
 - A. Volpato, spektrafilm. https://github.com/andreavolpato/spektrafilm
 - J. Hanika, vkdt (Hanatos spectral upsampling). https://github.com/hanatos/vkdt
+- W. Jakob, J. Hanika, A Low-Dimensional Function Space for Efficient Spectral Upsampling, Computer Graphics Forum 38(2), 2019 (the sigmoid-polynomial model used at the rim)
 - Y. Lu, S. Wuerger et al., The International Skin Spectra Archive (ISSA), Scientific Data 12 (2025), doi:10.1038/s41597-025-04857-5
 - T. Morimoto, C. Zhang, K. Fukuda, K. Uchikawa, Optics Express, doi:10.1364/OE.441063; dataset "Spectral dataset of daylights and surface properties of natural objects measured in Japan", v1.2, doi:10.5281/zenodo.5217752
 - NIST, Reference Data Set of Human Skin Reflectance. https://catalog.data.gov/dataset/reference-data-set-of-human-skin-reflectance
@@ -280,6 +364,7 @@ The table is `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}`. Copy both f
 - CIE 224:2017, CIE 2017 Colour Fidelity Index for accurate scientific use.
 - Academy of Motion Picture Arts and Sciences, RAW to ACES. https://github.com/AcademySoftwareFoundation/rawtoaces
 - Wētā Digital, PhysLight. https://github.com/wetadigital/physlight
+- Signature Edits, Free RAW Photos library. https://www.signatureedits.com/free-raw-photos/ (portrait samples only)
 - Y. Cai et al., MST++: Multi-stage Spectral-wise Transformer for Efficient Spectral Reconstruction, CVPRW 2022 (reviewed, not used).
 - A. Karge, Open Film Tools: Camera Characterization for Cinematographers, HdM Stuttgart (reviewed, not used).
 
@@ -288,15 +373,17 @@ The table is `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}`. Copy both f
 Sources, authors and licences: [CREDITS.md](CREDITS.md). Third-party notices: [NOTICE.md](NOTICE.md).
 
 The licence follows spektrafilm's: code under the GNU GPL v3 or later ([LICENSE](LICENSE)); the table, the author's
-measurements and the figures under CC BY-SA 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)). Use is free, credit is required,
-and adaptations stay open. Credit: **Paulo Cunha Martins - Alchemy Color**, with spektrafilm by Andrea Volpato.
+measurements and the figures under CC BY-SA 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), except the portrait samples
+(Signature Edits free RAW library, its own terms). Use is free, credit is required, and adaptations stay open. Credit:
+**Paulo Cunha Martins - Alchemy Color**, with spektrafilm by Andrea Volpato.
 
 Copyright (C) 2026 Paulo Cunha Martins - Alchemy Color. This program is free software: you can redistribute it and/or
 modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version
 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE).
 
-To cite Athanor 2026 beta 1, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
+To cite Athanor 2026, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
 
 Athanor is an independent project. It is not affiliated with or endorsed by spektrafilm or Andrea Volpato, nor by any
-manufacturer named here. Kodak, Portra, Vision3, Fujifilm, Velvia, CineStill, X-Rite, ColorChecker, Sony and other
-product names are trademarks of their respective owners and are used only to identify the products measured or simulated.
+manufacturer named here. Kodak, Portra, UltraMax, Vision3, Fujifilm, Velvia, CineStill, X-Rite, ColorChecker, Sony and
+other product names are trademarks of their respective owners and are used only to identify the products measured or
+simulated.
