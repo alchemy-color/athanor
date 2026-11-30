@@ -34,7 +34,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet, and it springs back as you move away. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -109,11 +109,13 @@ function show(s) {
 }
 const picker = document.getElementById("picker");
 SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s); picker.appendChild(b); });
-// A divider that runs into the other pushes it along (keeping a small gap), up to the frame edge.
-const GAP = 0.01;
+// Elastic dividers: a divider that runs into the other pushes it along (keeping a small gap); when it moves back,
+// the pushed one springs back to where it was left (its home), so pushing never loses its place.
+const GAP = 0.01; let home = null;
 function setCut(k, x) {
-  if (k === 0) { x = Math.min(Math.max(x, 0), 1 - GAP); cut[0] = x; if (cut[1] < x + GAP) cut[1] = x + GAP; }
-  else { x = Math.max(Math.min(x, 1), GAP); cut[1] = x; if (cut[0] > x - GAP) cut[0] = x - GAP; }
+  if (!home) home = [...cut];
+  if (k === 0) { x = Math.min(Math.max(x, 0), 1 - GAP); cut[0] = home[0] = x; cut[1] = Math.max(home[1], x + GAP); }
+  else { x = Math.max(Math.min(x, 1), GAP); cut[1] = home[1] = x; cut[0] = Math.min(home[0], x - GAP); }
   layout();
 }
 function dragHandle(k) {
