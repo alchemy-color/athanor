@@ -67,7 +67,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there; pull it out again and it is springy again. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -157,6 +157,7 @@ SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "but
 // once orange (or with Spring off) they stay attached: drag the strip to compare Hanatos with Athanor directly. Pull one
 // circle outward past BREAK px to detach it (it resists a little first); double-click the strip to separate to thirds.
 const GAP = 0.01, K = 300, ZETA = 0.62, C = 2 * ZETA * Math.sqrt(K), LOCK = 0.04, BREAK = 22, MAG_MS = 250;
+const DEF = [1 / 3, 2 / 3]; let locked = [false, false];   // locked: set by an edge lock; pulled out, a bar springs to DEF again
 let home = null, spring = true, rest = null, vel = [0, 0], anim = 0, bounce = 0.4, attached = false, contactT = null;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const touching = () => cut[1] - cut[0] <= GAP + 1e-6;
@@ -224,7 +225,8 @@ function dragHandle(k) {
     cancelAnimationFrame(anim); anim = 0; vel = [0, 0];
     const r = stage.getBoundingClientRect(), out = k === 0 ? -1 : 1;   // outward direction of this circle
     let free = !attached, anchor = cut[k], last = null;
-    if (attached) rest = null; else if (spring && !rest) rest = [...cut];   // grabbed mid-flight: keep the original rest
+    if (spring && locked[k]) { rest = [...cut]; rest[k] = DEF[k]; }     // pulled from an edge lock: springy again, home is its default
+    else if (attached) rest = null; else if (spring && !rest) rest = [...cut];   // grabbed mid-flight: keep the original rest
     home = [...cut]; H[k].classList.add("grabbed"); dragHint(k, free);
     const move = ev => { const x = (ev.clientX - r.left) / r.width;
       if (!free) {
@@ -240,8 +242,9 @@ function dragHandle(k) {
     const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); H[k].removeEventListener("pointercancel", up);
       H[k].style.setProperty("--pull", "0px"); lockFeedback(k, null); H[k].classList.remove("grabbed"); hint(null);
       const t = lockTarget(k, cut[k]);
-      if (t) { vel = [0, 0]; animateTo(t, 0); hint("<i>Locked</i> at the edge · drag the circle back out", 1800); return; }                 // edge lock: settle onto the edge, no bounce
+      if (t) { vel = [0, 0]; locked = t.map(v => v <= GAP + 1e-6 || v >= 1 - GAP - 1e-6); animateTo(t, 0); hint("<i>Locked</i> at the edge · drag the circle back out", 1800); return; }                 // edge lock: settle onto the edge, no bounce
       if (!free) { layout(); return; }                                   // still attached
+      locked[k] = false;
       if (touching() && (!spring || performance.now() - contactT >= MAG_MS)) { rest = null; vel = [0, 0]; setAttached(true); layout(); return; }
       contact(false);
       if (spring && rest) { if (!last || performance.now() - last.t > 80) vel[k] = 0;   // held still before letting go
@@ -261,7 +264,7 @@ pairEl.addEventListener("pointerdown", e => {
   pairEl.addEventListener("pointermove", move); pairEl.addEventListener("pointerup", up); pairEl.addEventListener("pointercancel", up);
 });
 pairEl.addEventListener("pointerenter", () => { if (attached && !pairEl.classList.contains("dragging")) hint("Drag to compare · double-click or pull a circle to separate", 1800); });
-const separate = () => { setAttached(false); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); };
+const separate = () => { locked = [false, false]; setAttached(false); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); };
 pairEl.addEventListener("dblclick", e => { e.stopPropagation(); separate(); });
 stage.addEventListener("dblclick", e => { e.preventDefault(); separate(); });   // double-click the image: dividers back to thirds
 pairEl.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0;
