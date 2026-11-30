@@ -38,7 +38,8 @@ if kind == "slog3":
     if wb:
         Y = 0.2742 * lin[..., 0] + 0.8738 * lin[..., 1] - 0.1480 * lin[..., 2]; mid = (Y > 0.05) & (Y < 0.6)
         g = np.exp(np.log(np.fmax(lin[mid], 1e-5)).mean(0)); lin = lin * (g.mean() / g)
-enc = colour.models.oetf_DaVinciIntermediate(np.fmax(lin, 0)) if kind == "slog3" else img
+if kind != "slog3" and "--ev" in sys.argv: lin = lin * 2 ** ev   # DaVinci Intermediate frames: plain exposure change (no auto exposure)
+enc = colour.models.oetf_DaVinciIntermediate(np.fmax(lin, 0)) if (kind == "slog3" or "--ev" in sys.argv) else img
 tiles = []
 for up in ups:
     T = np.asarray(S.bake(opt("--film", "kodak_portra_400_datasheet"), opt("--paper", "kodak_portra_endura"), up=up, n=n, ig=int(opt("--ig", "1")), igs=float(opt("--igs", "3")), bl=bl), float)
