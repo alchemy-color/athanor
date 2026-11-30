@@ -28,7 +28,18 @@ along the spectral locus (mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴), and part 
 report by Hanatos: very saturated colours no longer jump (worst step along a 95 %-saturated sweep 0.26 → 0.014 stops,
 98 % 2.1 → 0.012), and nothing inside 90 % saturation changes, so every image sample renders exactly as with beta 2.
 
+### Beta 2.1 at a glance
+
+![Wavelength sweep: Athanor 2026 beta 2 (left) and beta 2.1 (right)](figures/wavelength_sweep_b2_vs_b21.gif)
+
+*The table one wavelength at a time, 380–780 nm (reflectance per cell over the table's chromaticity square, log scale).
+Left: beta 2, with a ragged rim and dark specks near the spectral locus. Right: beta 2.1, smooth up to the locus; outside
+it each cell carries the wavelength its ray from white reaches (the bright beam). Idea and first capture: Hanatos.
+Video: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b21.mp4).*
+
 ## 1. Background
+
+<details><summary>Show the background</summary>
 
 A trichromatic colour corresponds to infinitely many spectra (metamers). A film's three layers have spectral
 sensitivities that differ from the CIE observer, so the spectrum chosen for a colour changes the simulated exposure.
@@ -45,7 +56,11 @@ Terms used below:
 - **Datasheet build** means a film profile built by this project from the manufacturer's published datasheet (curves
   extracted from the PDF), as opposed to the profiles bundled with spektrafilm.
 
+</details>
+
 ## 2. Data
+
+<details><summary>Show the data sets and light sources</summary>
 
 All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode, which reads 380–730 nm. How the missing
 735–780 nm is filled is described in section 3 (beta 1 extended the last reading flat; beta 2 does not).
@@ -87,7 +102,11 @@ regions matter, the measured spectra are used in the simulations rather than CIE
 
 ![Training coverage](figures/gamut_coverage.png)
 
+</details>
+
 ## 3. Method
+
+<details><summary>Show the method, step by step</summary>
 
 1. **Training spectra** are the sets marked "training" above, each normalised to X+Y+Z = 1 under D65.
 2. **Tails beyond the i1Pro range (new in beta 2).** The i1Pro stops at 730 nm and ISSA records stop at 700 or 740 nm.
@@ -142,7 +161,11 @@ regions matter, the measured spectra are used in the simulations rather than CIE
 
 Beta 1 corresponds to internal build alpha 11; it is kept in `tables/` for reference.
 
+</details>
+
 ## 4. Evaluation
+
+<details><summary>Show how tables are evaluated (incl. the wavelength sweep)</summary>
 
 **Spectral metric.** Each measured spectrum is converted to linear BT.2020 RGB under D65 and passed through each
 upsampler as spektrafilm uses it: Hanatos 2026 as an emission table read with a D55 white and divided by D55; Arctic and
@@ -197,7 +220,7 @@ tell those wavelengths apart.
 
 ![Table slices at six wavelengths: beta 2, beta 2.1, Arctic](figures/rim_slices.png)
 
-Animation of the same slices from 380 to 780 nm, beta 2 beside beta 2.1: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b21.mp4).
+The same slices as an animation, beta 2 beside beta 2.1: see [Beta 2.1 at a glance](#beta-21-at-a-glance).
 
 *Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). Beta 2's rim is ragged at
 500 and 530 nm; beta 2.1's rim is smooth, and outside the locus each cell carries its ray's locus wavelength (the bright
@@ -222,7 +245,11 @@ variant passed the synthetic checks but yellowed real grass by 5°.
 
 ᵈ spektrafilm's bundled UltraMax 400 profile; the samples in 5.3 use the author's datasheet build.
 
+</details>
+
 ## 5. Results
+
+<details><summary>Show the benchmark tables</summary>
 
 Beta 2.1 changes only cells beyond 90 % saturation. Its character checks, spectral scores (held-out sets) and atlas
 values inside the sRGB triangle are identical to beta 2's below; the film frames were not re-run for beta 2.1 (their
@@ -263,6 +290,8 @@ roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.
 
 ![Roughness](figures/roughness.png)
 
+</details>
+
 ### 5.1 Atlas
 
 Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
@@ -298,6 +327,8 @@ sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta
 
 ### 5.2 What was tried for beta 2 and not kept
 
+<details><summary>Show the rejected variants</summary>
+
 Each candidate was built in full and scored on everything above; the numbers are in [CHANGELOG.md](CHANGELOG.md).
 
 - **Pooling the dense natural sets too (Morimoto, ISSA).** Smoothest near neutral (4.3–4.6 mstop), but pooling Morimoto
@@ -310,6 +341,8 @@ Each candidate was built in full and scored on everything above; the numbers are
   the two skin patches and as a soft fit it passed the synthetic checks and widened green–yellow separation, but it
   yellowed real foliage by about 10° (the Classic "foliage" patch is a pigment that does not behave like a leaf on film).
   Code kept as [src/anchor.py](src/anchor.py).
+
+</details>
 
 ### 5.3 Image samples
 
@@ -329,6 +362,8 @@ An interactive three-way slider with zoom: [the comparator](https://alchemy-colo
 **Orchard, overcast.** Median grass hue (CIELAB): Athanor 2026 beta 2.1 128°, Hanatos 2026 124°, Arctic 2026
 119°; unprocessed camera colour 126°.
 ![Orchard](figures/samples/orchard.jpg)
+
+<details><summary>Show 22 more samples (foliage, sky, reds, eight portraits, synthetic chart)</summary>
 
 **Quince leaves.** Glossy leaves with turquoise highlights.
 ![Quince](figures/samples/quince.jpg)
@@ -376,9 +411,13 @@ photographers.
 gamut compression (strength 1), the setting Arctic is designed for.
 ![Synthetic](figures/samples/synthetic.jpg)
 
+</details>
+
 These samples illustrate the measured differences; they are not a perceptual study.
 
 ## 6. Limitations
+
+<details><summary>Show the limitations</summary>
 
 - **Hanatos is disadvantaged by this metric.** It is designed to be used with per-film adaptation in spektrafilm, which
   the spectral metric doesn't apply.
@@ -398,7 +437,11 @@ These samples illustrate the measured differences; they are not a perceptual stu
 
 ![Portra balance](figures/portra_balance.png)
 
+</details>
+
 ## 7. Future work
+
+<details><summary>Show future work</summary>
 
 - More natural-object spectra under licences compatible with share-alike use, or a licence for the UEF sets.
 - Natural-object and foliage spectra measured beyond 730 nm.
@@ -406,7 +449,11 @@ These samples illustrate the measured differences; they are not a perceptual stu
 - An objective that weights film sensitivities directly, not only colour reproduction.
 - A self-contained configuration for the scripts.
 
+</details>
+
 ## 8. Reproduction
+
+<details><summary>Show how to rebuild and evaluate</summary>
 
 - `src/build_beta2_1.sh`: beta 2.1 = the beta 2 build below, then the rim (`src/rim3.py`, from 0.9, fade 0.08) and the
   colour fix (`src/expfix.py`). `src/sweep.py <table>`: the wavelength-sweep check. `src/expfix.py`: the non-clipping colour fix.
@@ -424,7 +471,11 @@ The tables are `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (current
 `tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` and `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}` (previous). Copy both files of a table into spektrafilm's
 `data/luts/spectral_upsampling/`.
 
+</details>
+
 ## 9. References
+
+<details><summary>Show the references</summary>
 
 - A. Volpato, spektrafilm. https://github.com/andreavolpato/spektrafilm
 - J. Hanika, vkdt (Hanatos spectral upsampling). https://github.com/hanatos/vkdt
@@ -439,6 +490,8 @@ The tables are `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (current
 - Signature Edits, Free RAW Photos library. https://www.signatureedits.com/free-raw-photos/ (portrait samples only)
 - Y. Cai et al., MST++: Multi-stage Spectral-wise Transformer for Efficient Spectral Reconstruction, CVPRW 2022 (reviewed, not used).
 - A. Karge, Open Film Tools: Camera Characterization for Cinematographers, HdM Stuttgart (reviewed, not used).
+
+</details>
 
 ## Credits and licence
 
