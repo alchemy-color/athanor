@@ -152,57 +152,33 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 ### 5.1 Atlas
 
-Diagnostic sheets for each table, in the layout of the sheets Arctic's author posted in the pixls.us thread
-"spektrafilm tech discussions" (our own implementation: [src/atlas.py](src/atlas.py), all sheets: [src/atlas_all.sh](src/atlas_all.sh)).
-Click a thumbnail for the full-size sheet.
+Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
+discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
+[src/atlas.py](src/atlas.py). Click a sheet to open it.
 
-**How to read the sheets.** The *film atlas* maps, over the table's own chromaticity coordinates, how one film's three
-layers respond to the table's spectra relit by the scene light. Each layer exposure E is split into a *colour part*
-(what any spectrum of that colour would give, M·XYZ) and a *LUT part* (what this table's spectral shape adds). Low
-*stretch* (change of log₂E per 0.01 xy) and few *kinks* mean smooth, predictable gradients; the *LUT share* shows how
-much the film's response depends on the table's choice of metamer; *R = 0 bands* mark wavelengths where the spectrum is
-zero. The bottom row follows a path from skin to vegetation to green and rings of constant saturation. The
-*characterization* sheet compares recovered and measured spectra (leaves, skin), shows colour accuracy over the diagram,
-the spectra at the gamut boundary and near white, and per-spectrum errors by data source. Dotted outlines: Rec.2020 and
-sRGB; "inner" metrics are taken inside the sRGB triangle. All three tables are read with spektrafilm's conventions
-(Hanatos with its D55 white); the tables span 380-780 nm, so the NIR panel covers 700-780 nm only.
+| Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
+|---|---|---|
+| [![film_portra400_D55__athanor2026beta1.jpg](docs/atlas/thumbs/film_portra400_D55__athanor2026beta1.jpg)](docs/atlas/film_portra400_D55__athanor2026beta1.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/film_portra400_D55__hanatos2026.jpg) |
 
-| Film and light | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
+| Metric (lower = smoother, except the last row) | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
 |---|---|---|---|
-| Kodak Portra 400 (datasheet build), D55 relight | [![film_portra400_D55__athanor2026beta1.jpg](docs/atlas/thumbs/film_portra400_D55__athanor2026beta1.jpg)](docs/atlas/film_portra400_D55__athanor2026beta1.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/film_portra400_D55__hanatos2026.jpg) |
-| Kodak Portra 400 (datasheet build), Std. A relight | [![film_portra400_A__athanor2026beta1.jpg](docs/atlas/thumbs/film_portra400_A__athanor2026beta1.jpg)](docs/atlas/film_portra400_A__athanor2026beta1.jpg) | [![film_portra400_A__arctic2026beta04.jpg](docs/atlas/thumbs/film_portra400_A__arctic2026beta04.jpg)](docs/atlas/film_portra400_A__arctic2026beta04.jpg) | [![film_portra400_A__hanatos2026.jpg](docs/atlas/thumbs/film_portra400_A__hanatos2026.jpg)](docs/atlas/film_portra400_A__hanatos2026.jpg) |
-| Kodak Gold 200 (datasheet build), D55 relight | [![film_gold200_D55__athanor2026beta1.jpg](docs/atlas/thumbs/film_gold200_D55__athanor2026beta1.jpg)](docs/atlas/film_gold200_D55__athanor2026beta1.jpg) | [![film_gold200_D55__arctic2026beta04.jpg](docs/atlas/thumbs/film_gold200_D55__arctic2026beta04.jpg)](docs/atlas/film_gold200_D55__arctic2026beta04.jpg) | [![film_gold200_D55__hanatos2026.jpg](docs/atlas/thumbs/film_gold200_D55__hanatos2026.jpg)](docs/atlas/film_gold200_D55__hanatos2026.jpg) |
-| Kodak Vision3 250D (CineStill 400D), D55 relight | [![film_vision3_250d_D55__athanor2026beta1.jpg](docs/atlas/thumbs/film_vision3_250d_D55__athanor2026beta1.jpg)](docs/atlas/film_vision3_250d_D55__athanor2026beta1.jpg) | [![film_vision3_250d_D55__arctic2026beta04.jpg](docs/atlas/thumbs/film_vision3_250d_D55__arctic2026beta04.jpg)](docs/atlas/film_vision3_250d_D55__arctic2026beta04.jpg) | [![film_vision3_250d_D55__hanatos2026.jpg](docs/atlas/thumbs/film_vision3_250d_D55__hanatos2026.jpg)](docs/atlas/film_vision3_250d_D55__hanatos2026.jpg) |
-| Kodak Vision3 500T (CineStill 800T), Std. A relight | [![film_vision3_500t_A__athanor2026beta1.jpg](docs/atlas/thumbs/film_vision3_500t_A__athanor2026beta1.jpg)](docs/atlas/film_vision3_500t_A__athanor2026beta1.jpg) | [![film_vision3_500t_A__arctic2026beta04.jpg](docs/atlas/thumbs/film_vision3_500t_A__arctic2026beta04.jpg)](docs/atlas/film_vision3_500t_A__arctic2026beta04.jpg) | [![film_vision3_500t_A__hanatos2026.jpg](docs/atlas/thumbs/film_vision3_500t_A__hanatos2026.jpg)](docs/atlas/film_vision3_500t_A__hanatos2026.jpg) |
-| Characterization (D65 scene) | [![char__athanor2026beta1.jpg](docs/atlas/thumbs/char__athanor2026beta1.jpg)](docs/atlas/char__athanor2026beta1.jpg) | [![char__arctic2026beta04.jpg](docs/atlas/thumbs/char__arctic2026beta04.jpg)](docs/atlas/char__arctic2026beta04.jpg) | [![char__hanatos2026.jpg](docs/atlas/thumbs/char__hanatos2026.jpg)](docs/atlas/char__hanatos2026.jpg) |
+| Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.46 | 0.78 |
+| LUT stretch, inner p99 | 0.20 | 0.19 | 0.47 |
+| Kinks, inner p99 | 0.048 | 0.083 | 0.273 |
+| Spectral twin, inner p99 | 0.21 | 0.32 | 0.42 |
+| Path LUT peak (skin → vegetation) | 0.122 | 0.129 | 0.118 |
+| Cells with a zero band (R = 0) | 10 % | 50 % | 1 % |
 
-Header metrics (film atlas, inner = sRGB triangle; lower stretch and kinks = smoother):
+**How to read the sheets.** Each map is drawn over the table's own chromaticity square. A film layer's exposure is split
+into a *colour part* (what any spectrum of that colour gives) and a *LUT part* (what this table's choice of spectrum adds).
+*Stretch* is how fast log₂ exposure changes across colours; *kinks* are sudden changes of that rate; *R = 0* marks
+wavelengths where a spectrum is zero. "Inner" values are taken inside the sRGB triangle.
 
-| Film and light | Table | film stretch inner p99 | LUT stretch inner p99 | path LUT peak | kink inner p99 | spectral twin inner p99 | cells with R = 0 |
-|---|---|---|---|---|---|---|---|
-| Kodak Portra 400 (datasheet build), D55 | Athanor 2026 beta 1 | 0.55 | 0.20 | 0.122 | 0.048 | 0.21 | 10 % |
-| Kodak Portra 400 (datasheet build), D55 | Arctic 2026 beta 04 | 0.46 | 0.19 | 0.129 | 0.083 | 0.32 | 50 % |
-| Kodak Portra 400 (datasheet build), D55 | Hanatos 2026 | 0.78 | 0.47 | 0.118 | 0.273 | 0.42 | 1 % |
-| Kodak Portra 400 (datasheet build), Std. A | Athanor 2026 beta 1 | 0.55 | 0.23 | 0.103 | 0.082 | 0.21 | 10 % |
-| Kodak Portra 400 (datasheet build), Std. A | Arctic 2026 beta 04 | 0.47 | 0.18 | 0.108 | 0.078 | 0.32 | 50 % |
-| Kodak Portra 400 (datasheet build), Std. A | Hanatos 2026 | 0.80 | 0.44 | 0.097 | 0.229 | 0.42 | 1 % |
-| Kodak Gold 200 (datasheet build), D55 | Athanor 2026 beta 1 | 0.53 | 0.31 | 0.143 | 0.090 | 0.21 | 10 % |
-| Kodak Gold 200 (datasheet build), D55 | Arctic 2026 beta 04 | 0.49 | 0.23 | 0.149 | 0.076 | 0.32 | 50 % |
-| Kodak Gold 200 (datasheet build), D55 | Hanatos 2026 | 0.69 | 0.48 | 0.120 | 0.206 | 0.42 | 1 % |
-| Kodak Vision3 250D (CineStill 400D), D55 | Athanor 2026 beta 1 | 0.57 | 0.27 | 0.150 | 0.072 | 0.21 | 10 % |
-| Kodak Vision3 250D (CineStill 400D), D55 | Arctic 2026 beta 04 | 0.48 | 0.23 | 0.158 | 0.086 | 0.32 | 50 % |
-| Kodak Vision3 250D (CineStill 400D), D55 | Hanatos 2026 | 0.90 | 0.59 | 0.128 | 0.313 | 0.42 | 1 % |
-| Kodak Vision3 500T (CineStill 800T), Std. A | Athanor 2026 beta 1 | 0.56 | 0.27 | 0.101 | 0.105 | 0.21 | 10 % |
-| Kodak Vision3 500T (CineStill 800T), Std. A | Arctic 2026 beta 04 | 0.48 | 0.23 | 0.100 | 0.081 | 0.32 | 50 % |
-| Kodak Vision3 500T (CineStill 800T), Std. A | Hanatos 2026 | 0.92 | 0.59 | 0.121 | 0.326 | 0.42 | 1 % |
+In this comparison, Arctic is smoother in film stretch and Athanor has fewer kinks and far fewer zero bands; Hanatos has
+the fewest zero bands but the most stretch and kinks. Athanor 2026 beta 1 also shows a thin rim along the spectral locus
+where its colour is not reproduced exactly, and a step at 730 nm in its spectra (the end of the i1Pro range).
 
-Notes: Arctic leaves cells outside the spectral locus empty by design; inside it, its table is smoother than Athanor's
-(film stretch p99 0.46-0.49 vs 0.53-0.57) with similar LUT stretch, and its spectra reach zero over larger areas
-(50 % of cells vs 10 %). Athanor shows a thin rim along the locus where its colour is not reproduced exactly (mean
-|Δxy| 2.9e-3 vs Arctic 2.3e-4), and a step at 730 nm in its spectra, where the i1Pro measurements end and are extended
-flat. Hanatos 2026 has the fewest zero bands but the largest stretch and kinks. Its characterization sheet reads its
-emission table as a reflectance under its own D55 white; the colour-error panels then show an offset of about 0.02 xy even
-at white, which comes from that convention, not from its colour accuracy in spektrafilm, where it is adapted per film.
+More sheets (other films and lights, and a characterization sheet per table): [docs/atlas/](docs/atlas/).
 
 ### 5.2 Image samples
 
