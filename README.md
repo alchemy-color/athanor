@@ -1,10 +1,10 @@
 # Athanor 2026: a reflectance upsampling table for spectral film simulation
 
-Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 2.
+Paulo Cunha Martins - Alchemy Color. Working draft, 2026 beta 2.1.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
-> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2
+> ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1
 > [![Three-way comparator](figures/samples/various_greens_sky.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
 > **[Open the comparator](https://alchemy-color.github.io/athanor/compare.html)**: drag two boundaries across the
@@ -24,7 +24,9 @@ and with a set of character checks (sky, foliage, green–yellow separation, cri
 Compared with Hanatos 2026 and Arctic 2026 (beta 04), Athanor has lower error on skin and on ColorChecker SG colours,
 and higher error on the University of Eastern Finland (UEF) Munsell and natural-object sets. **Beta 2** keeps beta 1's
 rendering and fixes three of its faults: the step at 730 nm (the end of the spectrophotometer's range), the colour error
-along the spectral locus (mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴), and part of the roughness (kinks −13 %, purple roughness −31 %).
+along the spectral locus (mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴), and part of the roughness (kinks −13 %, purple roughness −31 %). **Beta 2.1** rebuilds the rim after a wavelength-sweep
+report by Hanatos: very saturated colours no longer jump (worst step along a 95 %-saturated sweep 0.26 → 0.014 stops,
+98 % 2.1 → 0.012), and nothing inside 90 % saturation changes, so every image sample renders exactly as with beta 2.
 
 ## 1. Background
 
@@ -111,10 +113,19 @@ regions matter, the measured spectra are used in the simulations rather than CIE
 6. **Saturated purples.** In the non-spectral hue wedge (seen from the D65 white, between the 380 nm and 700 nm ends of
    the locus) and beyond 60 % of the distance to the purple line, cells are blended toward a table trained on the charts
    and the ACES / CIE sets only, which is smoother there. Both tables give each cell the same XYZ.
-7. **Rim (new in beta 2).** Near the spectral locus (from 90 % to 99 % of the way from white), cells are blended into a
-   smooth bounded spectrum: the sigmoid-polynomial model of Jakob & Hanika (2019), R(λ) = S(c₀ + c₁t + c₂t²), written from
-   the paper and fitted per cell to the cell's chromaticity with a slope-roughness penalty (batched Levenberg–Marquardt,
-   continued outward from white). No values from other tables are used. Code: [src/rim.py](src/rim.py).
+7. **Rim (rebuilt in beta 2.1).** From 90 % of the way from white to the spectral locus outward, each cell lies on a ray
+   from the D65 white. Its spectrum is a mix of two spectra on that ray: the table's own spectrum at 90 % (inside the
+   smooth, measured region) and the 5 nm locus spectrum the ray reaches (two adjacent 5 nm bands weighted by where the ray
+   crosses the locus edge, or 700 / 380 nm on the purple line). The mix weight is set so the result lands exactly on the
+   cell's chromaticity, and the mix fades in over 90–98 % so the interior is untouched. Cells outside the locus take
+   their ray's locus spectrum, the limit of the mix, because spektrafilm's cubic lookup reads a 4 × 4 block of cells and
+   so reads outside cells for colours from about 96 % saturation on. The construction is deterministic, smooth in hue and
+   saturation, and needs no fitting. Code: [src/rim3.py](src/rim3.py).
+   *Why it changed:* beta 2 fitted a sigmoid-polynomial spectrum (Jakob & Hanika 2019, own implementation,
+   [src/rim.py](src/rim.py)) per cell. Hanatos stepped through the table one wavelength at a time and found ragged rims:
+   744 of about 3,700 rim cells had failed the fit and kept their raw spectra, the fit had nearly no penalty left near
+   the locus, so neighbouring cells landed on different spectra, and the cells outside the locus held leftovers of the
+   build. See the wavelength-sweep check in section 4 and the slices below.
 8. **Colour fix (new in beta 2).** Cells whose colour is off by more than 10⁻⁴ in xy are projected onto their exact
    chromaticity (minimum-norm change, R ≥ 0); exact cells are untouched. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2
    6.2·10⁻⁴. Code: [src/fixcolour.py](src/fixcolour.py).
@@ -161,6 +172,27 @@ This approach has three practical advantages:
 Every upsampler goes through the same scan model, so the comparison between tables is fair. The absolute error
 (0.07–0.11 D) includes both this scan model and the film model.
 
+**Wavelength sweep (new for beta 2.1).** Spectral colours from 400 to 700 nm in 0.25 nm steps, at a fixed fraction s
+of the way from white to the locus, are looked up as spektrafilm does (cubic, 4 × 4 cells) and turned into Portra 400
+layer exposures under D65. Reported: the largest second difference along the sweep, in stops; a jump in the table shows
+as a spike ([src/sweep.py](src/sweep.py)).
+
+| Worst step along the sweep (stops) | s = 0.90 | s = 0.95 | s = 0.98 |
+|---|---|---|---|
+| Athanor 2026 beta 1 | 0.005 | 1.47 | 3.26 |
+| Athanor 2026 beta 2 | 0.006 | 0.26 | 2.11 |
+| **Athanor 2026 beta 2.1** | 0.006 | 0.014 | 0.012 |
+| Arctic 2026 beta 04 | 0.013 | 0.034 | 0.066 |
+
+At s = 0.995 every table spikes in deep red (645–660 nm), where the locus folds onto almost one point and no table can
+tell those wavelengths apart.
+
+![Table slices at six wavelengths: beta 2, beta 2.1, Arctic](figures/rim_slices.png)
+
+*Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). Beta 2's rim is ragged at
+500 and 530 nm; beta 2.1's rim is smooth, and outside the locus each cell carries its ray's locus wavelength (the bright
+beams).*
+
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
 the D65 white, in milli-stops: a proxy for banding in smooth gradients.
 
@@ -181,6 +213,10 @@ variant passed the synthetic checks but yellowed real grass by 5°.
 ᵈ spektrafilm's bundled UltraMax 400 profile; the samples in 5.3 use the author's datasheet build.
 
 ## 5. Results
+
+Beta 2.1 changes only cells beyond 90 % saturation. Its character checks, spectral scores (held-out sets) and atlas
+values inside the sRGB triangle are identical to beta 2's below; the film frames were not re-run for beta 2.1 (their
+chart colours lie inside the unchanged region).
 
 ![Benchmark](figures/benchmark.png)
 
@@ -223,18 +259,18 @@ Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixl
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
 [src/atlas.py](src/atlas.py). Click a sheet to open it.
 
-| Athanor 2026 beta 2 | Arctic 2026 beta 04 | Hanatos 2026 |
+| Athanor 2026 beta 2.1 | Arctic 2026 beta 04 | Hanatos 2026 |
 |---|---|---|
-| [![film_portra400_D55__athanor2026beta2.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__athanor2026beta2.jpg)](docs/atlas/beta2/film_portra400_D55__athanor2026beta2.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/beta2/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/beta2/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/beta2/film_portra400_D55__hanatos2026.jpg) |
+| [![film_portra400_D55__athanor2026beta2_1.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__athanor2026beta2_1.jpg)](docs/atlas/beta2_1/film_portra400_D55__athanor2026beta2_1.jpg) | [![film_portra400_D55__arctic2026beta04.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__arctic2026beta04.jpg)](docs/atlas/beta2_1/film_portra400_D55__arctic2026beta04.jpg) | [![film_portra400_D55__hanatos2026.jpg](docs/atlas/beta2_1/thumbs/film_portra400_D55__hanatos2026.jpg)](docs/atlas/beta2_1/film_portra400_D55__hanatos2026.jpg) |
 
-| Metric (lower = smoother, except the last row) | Athanor 2026 beta 2 | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
-|---|---|---|---|---|
-| Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.55 | 0.46 | 0.78 |
-| LUT stretch, inner p99 | 0.20 | 0.20 | 0.19 | 0.47 |
-| Kinks, inner p99 | 0.042 | 0.048 | 0.083 | 0.273 |
-| Spectral twin, inner p99 | 0.23 | 0.21 | 0.32 | 0.42 |
-| Path LUT peak (skin → vegetation) | 0.125 | 0.122 | 0.129 | 0.118 |
-| Cells with a zero band (R = 0) | 8 % | 10 % | 50 % | 1 % |
+| Metric (lower = smoother, except the last row) | Athanor 2026 beta 2.1 | Athanor 2026 beta 2 | Athanor 2026 beta 1 | Arctic 2026 beta 04 | Hanatos 2026 |
+|---|---|---|---|---|---|
+| Film stretch, inner p99 (stops per 0.01 xy) | 0.55 | 0.55 | 0.55 | 0.46 | 0.78 |
+| LUT stretch, inner p99 | 0.20 | 0.20 | 0.20 | 0.19 | 0.47 |
+| Kinks, inner p99 | 0.042 | 0.042 | 0.048 | 0.083 | 0.273 |
+| Spectral twin, inner p99 | 0.23 | 0.23 | 0.21 | 0.32 | 0.42 |
+| Path LUT peak (skin → vegetation) | 0.125 | 0.125 | 0.122 | 0.129 | 0.118 |
+| Cells with a zero band (R = 0) | 10 % | 8 % | 10 % | 50 % | 1 % |
 
 **How to read the sheets.** Each map is drawn over the table's own chromaticity square. A film layer's exposure is split
 into a *colour part* (what any spectrum of that colour gives) and a *LUT part* (what this table's choice of spectrum adds).
@@ -243,10 +279,12 @@ wavelengths where a spectrum is zero. "Inner" values are taken inside the sRGB t
 
 Arctic is smoother in film stretch; Athanor has fewer kinks and far fewer zero bands; Hanatos has the fewest zero bands
 but the most stretch and kinks. Beta 2 removes beta 1's thin rim of colour error along the spectral locus and its step at
-730 nm; its fine ripples are thinner but not gone.
+730 nm; its fine ripples are thinner but not gone. Beta 2.1 leaves every value inside the sRGB triangle as in
+beta 2; its rim follows the locus spectra, so more rim cells have a zero band (locus spectra are narrow) and the change
+along a ray to the locus is steeper (ray max 1.40 → 2.70, Portra 400 D55) but smooth across hues.
 
 All sheets, one folder per version (other films and lights, UltraMax 400 included for beta 2, and a characterisation
-sheet per table): [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
+sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
 
 ### 5.2 What was tried for beta 2 and not kept
 
@@ -265,7 +303,8 @@ Each candidate was built in full and scored on everything above; the numbers are
 
 ### 5.3 Image samples
 
-Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2. All renders use Kodak UltraMax 400 (the author's datasheet
+Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2.1 (every photograph renders identically with beta 2; only
+the synthetic chart, which reaches the locus, differs). All renders use Kodak UltraMax 400 (the author's datasheet
 build, `data/media/kodak_ultra_max_400_datasheet.json`; it matched the author's UltraMax negatives more closely than the
 UltraMax profile bundled with spektrafilm, and renders greens more evenly than Portra 400) printed on Kodak Portra
 Endura, spektrafilm via the project's helper (49³ table), input gamut compression on at strength 3 unless noted,
@@ -277,7 +316,7 @@ An interactive three-way slider with zoom: [the comparator](https://alchemy-colo
 **Greens and sky.** A test of green separation.
 ![Greens and sky](figures/samples/various_greens_sky.jpg)
 
-**Orchard, overcast.** Median grass hue (CIELAB): Athanor 2026 beta 2 128°, Hanatos 2026 124°, Arctic 2026
+**Orchard, overcast.** Median grass hue (CIELAB): Athanor 2026 beta 2.1 128°, Hanatos 2026 124°, Arctic 2026
 119°; unprocessed camera colour 126°.
 ![Orchard](figures/samples/orchard.jpg)
 
@@ -297,7 +336,7 @@ An interactive three-way slider with zoom: [the comparator](https://alchemy-colo
 ![Deep blue sky](figures/samples/deep_blue_sky_pastel_yellow.jpg)
 
 **Red jacket** (DaVinci Wide Gamut / Intermediate). Median coat hue (CIELAB): Hanatos 2026 −6° (toward magenta), Athanor
-2026 beta 2 14°, Arctic 2026 16°.
+2026 beta 2.1 14°, Arctic 2026 16°.
 ![Red jacket](figures/samples/red_jacket.jpg)
 
 **Fruits and vegetables** (DaVinci Wide Gamut / Intermediate).
@@ -359,6 +398,8 @@ These samples illustrate the measured differences; they are not a perceptual stu
 
 ## 8. Reproduction
 
+- `src/build_beta2_1.sh`: beta 2.1 = the beta 2 build below, then the rim (`src/rim3.py`, from 0.9, fade 0.08) and the
+  colour fix. `src/sweep.py <table>`: the wavelength-sweep check.
 - `src/build_beta2.sh`: the whole beta 2 build (environment `PY`, `SPEKTRA_LUTS`, `SPEKTRA_WORK`, `SPEKTRA_PROJECT`):
   per-cell solution (`src/build_alchemy2026_a8.py --public --clean --issa 2000 --tails`, HR-1 pooled with `A8_POOL=4`),
   smoothing (`src/smooth_all_a7.py`), the purple step (`src/blend_purple.py`), the rim (`src/rim.py`) and the colour fix
@@ -369,15 +410,15 @@ These samples illustrate the measured differences; they are not a perceptual stu
 - `src/render_photos.py --film kodak_ultra_max_400_datasheet --paper kodak_portra_endura`: the image samples.
 - `src/fetch_public_data.py`: fetches ISSA and Morimoto. NIST and UEF are fetched by hand (links in CREDITS.md).
 
-The tables are `tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` (current) and
-`tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}` (previous). Copy both files of a table into spektrafilm's
+The tables are `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (current), and
+`tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` and `tables/athanor2026beta1_reflectance_xy_tc.{npy,toml}` (previous). Copy both files of a table into spektrafilm's
 `data/luts/spectral_upsampling/`.
 
 ## 9. References
 
 - A. Volpato, spektrafilm. https://github.com/andreavolpato/spektrafilm
 - J. Hanika, vkdt (Hanatos spectral upsampling). https://github.com/hanatos/vkdt
-- W. Jakob, J. Hanika, A Low-Dimensional Function Space for Efficient Spectral Upsampling, Computer Graphics Forum 38(2), 2019 (the sigmoid-polynomial model used at the rim)
+- W. Jakob, J. Hanika, A Low-Dimensional Function Space for Efficient Spectral Upsampling, Computer Graphics Forum 38(2), 2019 (the sigmoid-polynomial model of beta 2's rim)
 - Y. Lu, S. Wuerger et al., The International Skin Spectra Archive (ISSA), Scientific Data 12 (2025), doi:10.1038/s41597-025-04857-5
 - T. Morimoto, C. Zhang, K. Fukuda, K. Uchikawa, Optics Express, doi:10.1364/OE.441063; dataset "Spectral dataset of daylights and surface properties of natural objects measured in Japan", v1.2, doi:10.5281/zenodo.5217752
 - NIST, Reference Data Set of Human Skin Reflectance. https://catalog.data.gov/dataset/reference-data-set-of-human-skin-reflectance

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.environ.get("SPEKTRA_PROJECT", "."), "tools"))
 import spektra_server as S
 S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"; S.UPSAMPLERS["athanor2026beta1"] = "athanor2026beta1"
-NAMES = {"athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
+NAMES = {"athanor2026beta2_1": "Athanor 2026 beta 2.1", "athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
 def opt(k, d): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def to_srgb(v):   # bake output: Rec.709 primaries, BT.1886 (2.4) -> sRGB encoding (same primaries)
     return colour.cctf_encoding(np.clip(v, 0, 1) ** 2.4, function="sRGB")

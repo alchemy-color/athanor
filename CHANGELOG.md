@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026 beta 2.1 (2026-11-30)
+- **Rim rebuilt** after a wavelength-sweep report by Hanatos (Johannes Hanika), who stepped through beta 2 one wavelength
+  at a time and saw discontinuities along the rim. Causes: 744 of about 3,700 rim cells had failed beta 2's per-cell
+  sigmoid fit and kept their raw spectra; the fit had almost no penalty left near the locus, so neighbours landed on
+  different spectra; and cells outside the locus held leftovers of the build, which spektrafilm's 4 × 4 cubic lookup
+  reads for colours from about 96 % saturation on.
+- **New rim** (`src/rim3.py`): from 90 % saturation outward, each cell mixes the table's spectrum at 90 % on its ray from
+  white with the 5 nm locus spectrum the ray reaches, weighted to land exactly on the cell's colour (fade 90–98 %);
+  cells outside the locus take their ray's locus spectrum. Deterministic, no fitting.
+- **Wavelength-sweep check** (`src/sweep.py`), worst step in stops along a 400–700 nm sweep: s = 0.95: 0.26 → 0.014;
+  s = 0.98: 2.11 → 0.012 (Arctic 2026: 0.034 / 0.066).
+- **Unchanged inside 90 % saturation:** character checks, held-out skin / Munsell / UEF scores and the atlas values inside
+  the sRGB triangle are identical to beta 2, and every photographic sample renders identically. The rim itself is
+  sharper along rays (LUT ray max, Portra 400 D55, 1.40 → 2.70) and cells with a zero band rise 8 % → 10 %
+  (locus spectra are narrow by nature). A first version starting at 85 % worsened kinks inside the sRGB triangle
+  (0.042 → 0.124) and was not kept.
+- New table `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (identifier `athanor2026beta2_1`); beta 2 and
+  beta 1 stay in `tables/`. Comparator and samples now show beta 2.1; atlas in `docs/atlas/beta2_1/`.
+
 ## 2026 beta 2 (2026-11-30)
 - **New table** `tables/athanor2026beta2_reflectance_xy_tc.{npy,toml}` (identifier `athanor2026beta2`). Beta 1 stays in
   `tables/` for reference.
