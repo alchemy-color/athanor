@@ -26,6 +26,7 @@
   .handle::after { content: ""; position: absolute; left: 4px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
   .tag { position: absolute; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(20,20,20,.75); color: #f0f0f0; font-size: 12px; z-index: 4; pointer-events: none; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; color: var(--muted); }
+  .controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .controls button { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
   .caption { font-size: 14px; margin: 6px 0 0; }
   .settings { font-size: 12px; color: var(--muted); margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -34,7 +35,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet, and it springs back as you move away. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -46,7 +47,7 @@
     <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic 2026 | Athanor 2026 beta 2" tabindex="0"></div>
   </div>
   <div class="controls">
-    <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button>
+    <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button><button id="spring" type="button" aria-pressed="true" title="Spring-loaded dividers: they spring back when released">Spring: on</button>
     <span id="zlabel">1×</span>
   </div>
   <p class="caption" id="caption"></p>
@@ -109,25 +110,58 @@ function show(s) {
 }
 const picker = document.getElementById("picker");
 SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s); picker.appendChild(b); });
-// Elastic dividers: a divider that runs into the other pushes it along (keeping a small gap); when it moves back,
-// the pushed one springs back to where it was left (its home), so pushing never loses its place.
-const GAP = 0.01; let home = null;
+// Dividers: a divider that runs into the other pushes it along (keeping a small gap); the pushed one returns to where it
+// was left (its home) as the first moves back. Spring mode (default on): on release both dividers spring back to where
+// they were when the drag began, as a damped spring (stiffness K, damping ratio ZETA), keeping the release velocity;
+// they push each other if they meet on the way. Off: dividers stay where they are dropped.
+const GAP = 0.01, K = 160, ZETA = 0.3, C = 2 * ZETA * Math.sqrt(K);
+let home = null, spring = true, rest = null, vel = [0, 0], anim = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 function setCut(k, x) {
   if (!home) home = [...cut];
   if (k === 0) { x = Math.min(Math.max(x, 0), 1 - GAP); cut[0] = home[0] = x; cut[1] = Math.max(home[1], x + GAP); }
   else { x = Math.max(Math.min(x, 1), GAP); cut[1] = home[1] = x; cut[0] = Math.min(home[0], x - GAP); }
   layout();
 }
+function springBack() {
+  if (still.matches) { cut = [...rest]; home = [...rest]; rest = null; layout(); return; }
+  let t0 = null;
+  const step = t => {
+    const dt = t0 === null ? 1 / 60 : Math.min(1 / 30, (t - t0) / 1000); t0 = t;
+    for (let n = 0; n < 4; n++) {          // 4 sub-steps per frame: stable, smooth
+      const h = dt / 4;
+      for (let i = 0; i < 2; i++) { vel[i] += (-K * (cut[i] - rest[i]) - C * vel[i]) * h; cut[i] += vel[i] * h;
+        if (cut[i] < 0) { cut[i] = 0; vel[i] = -0.4 * vel[i]; } if (cut[i] > 1) { cut[i] = 1; vel[i] = -0.4 * vel[i]; } }
+      if (cut[1] - cut[0] < GAP) { const m = (cut[0] + cut[1]) / 2, v = (vel[0] + vel[1]) / 2;
+        cut[0] = Math.max(0, m - GAP / 2); cut[1] = Math.min(1, cut[0] + GAP); vel = [v, v]; }
+    }
+    const done = cut.every((c, i) => Math.abs(c - rest[i]) < 2e-4 && Math.abs(vel[i]) < 2e-3);
+    if (done) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; anim = 0; } else anim = requestAnimationFrame(step);
+    layout();
+  };
+  anim = requestAnimationFrame(step);
+}
 function dragHandle(k) {
   H[k].addEventListener("pointerdown", e => {
     e.stopPropagation(); H[k].setPointerCapture(e.pointerId);
-    const move = ev => { const r = stage.getBoundingClientRect(); setCut(k, (ev.clientX - r.left) / r.width); };
-    const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); };
-    H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up);
+    cancelAnimationFrame(anim); anim = 0; vel = [0, 0];
+    if (spring && !rest) rest = [...cut];          // grabbed mid-flight: keep the original rest
+    home = [...cut]; let last = null;
+    const move = ev => { const r = stage.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width;
+      if (last && ev.timeStamp > last.t) { const v = (x - last.x) / ((ev.timeStamp - last.t) / 1000); vel[k] = 0.6 * vel[k] + 0.4 * v; }
+      last = { x, t: ev.timeStamp }; setCut(k, x); };
+    const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); H[k].removeEventListener("pointercancel", up);
+      if (spring && rest) { if (!last || performance.now() - last.t > 80) vel[k] = 0;   // held still before letting go
+        const o = 1 - k; vel[o] = Math.abs(cut[1] - cut[0] - GAP) < 1e-6 ? vel[k] : 0; springBack(); } else vel = [0, 0]; };
+    H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up); H[k].addEventListener("pointercancel", up);
   });
   H[k].addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0; if (!d) return;
-    setCut(k, cut[k] + d); e.preventDefault(); });
+    cancelAnimationFrame(anim); anim = 0; rest = null; vel = [0, 0]; setCut(k, cut[k] + d); e.preventDefault(); });
 }
+const sb = document.getElementById("spring");
+sb.onclick = () => { spring = !spring; sb.setAttribute("aria-pressed", spring); sb.textContent = "Spring: " + (spring ? "on" : "off");
+  if (!spring && anim) { cancelAnimationFrame(anim); anim = 0; cut = [...rest]; home = [...rest]; vel = [0, 0]; layout(); }
+  if (!spring) rest = null; };
 dragHandle(0); dragHandle(1);
 function zoomAt(f, cx, cy) { const nz = Math.min(8, Math.max(1, zoom * f)); pan[0] = cx - (cx - pan[0]) * nz / zoom; pan[1] = cy - (cy - pan[1]) * nz / zoom; zoom = nz; layout(); }
 stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
