@@ -67,7 +67,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there; pull it out again (or double-click it) and it is springy again. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. Both spring back when you let go. Release a handle at a frame edge and it locks there; pull it out again (or double-click it) and it is springy again. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Double-click the image to reset the dividers. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -81,7 +81,7 @@
     <div class="pair" id="pair" role="slider" aria-label="Joined boundary Hanatos 2026 | Athanor 2026 beta 2 (double-click to separate)" tabindex="0" title="Drag to compare Hanatos and Athanor; double-click to separate"></div>
   </div>
   <div class="controls">
-    <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button><button id="spring" type="button" aria-pressed="true" title="Spring-loaded dividers: they spring back when released">Spring: on</button>
+    <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button>
     <span id="zlabel">1×</span>
   </div>
   <p class="caption" id="caption"></p>
@@ -275,10 +275,6 @@ stage.addEventListener("dblclick", e => { e.preventDefault(); separate(); });   
 pairEl.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0;
   if (e.key === "Enter") { separate(); e.preventDefault(); return; }
   if (!d) return; setPair((cut[0] + cut[1]) / 2 + d); e.preventDefault(); });
-const sb = document.getElementById("spring");
-sb.onclick = () => { spring = !spring; sb.setAttribute("aria-pressed", spring); sb.textContent = "Spring: " + (spring ? "on" : "off");
-  if (!spring && anim) { cancelAnimationFrame(anim); anim = 0; cut = [...rest]; home = [...rest]; vel = [0, 0]; layout(); }
-  if (!spring) rest = null; };
 function zoomAt(f, cx, cy) { const nz = Math.min(8, Math.max(1, zoom * f)); pan[0] = cx - (cx - pan[0]) * nz / zoom; pan[1] = cy - (cy - pan[1]) * nz / zoom; zoom = nz; layout(); }
 stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 stage.addEventListener("pointerdown", e => { if (zoom <= 1) return; stage.classList.add("panning"); stage.setPointerCapture(e.pointerId); const s = [e.clientX, e.clientY], p0 = [...pan];
