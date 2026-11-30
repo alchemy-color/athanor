@@ -10,6 +10,7 @@ DT = CH + "CMP DT2/CMP DT2 395 SPECTRAL.txt"; IT = CH + "IT8.7/IT8.7_R190808D55_
 SETS_ALL = [("portra_hr1", HR, "kodak_portra_400", {}), ("gold_hr1", HR, "kodak_gold_200_datasheet", {}), ("ultramax_hr1", HR, "kodak_ultra_max_400_datasheet", {}),
         ("cs400d_hr1", HR, "kodak_vision3_250d_5207", {}), ("cs50d_hr1", HR, "kodak_vision3_50d", {}), ("cs800t_hr1", HR, "kodak_vision3_500t", {"SCENE_ILL": "A"}),
         ("cs400d_dt2", DT, "kodak_vision3_250d_5207", {}), ("cs50d_dt2", DT, "kodak_vision3_50d", {}), ("cs800t_dt2", DT, "kodak_vision3_500t", {"SCENE_ILL": "A"}),
+        ("cs800t_led_hr1", HR, "kodak_vision3_500t", {}), ("cs800t_led_dt2", DT, "kodak_vision3_500t", {}),   # 2026-12-01: frames 25 / 26 are D50-LED lit (were in the tungsten sets)
         ("gold_day_sg", os.environ.get("SPEKTRA_PROJECT", ".") + "/analysis/charts/ColorChecker_SG_2024-02-27_M0.cgats.txt", "kodak_gold_200_datasheet", {"SCENE_ILL": "D55"}),
         ("cs50d_it8", IT, "kodak_vision3_50d", {}), ("cs800t_it8", IT, "kodak_vision3_500t", {"SCENE_ILL": "A"})]
 SETS = [x for x in SETS_ALL if not os.environ.get("ONLY") or x[0] in os.environ["ONLY"].split(",")]
