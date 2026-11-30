@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Athanor comparison</title>
 <style>
-  :root { --bg: #fcfcfb; --ink: #1f1f1e; --muted: #6b6a64; --line: #e4e3de; --chip: #f1f0ec; --accent: #2a78d6; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --ink: #f0efec; --muted: #a9a89f; --line: #34332f; --chip: #262624; --accent: #3987e5; } }
+  :root { --bg: #fcfcfb; --ink: #1f1f1e; --muted: #6b6a64; --line: #e4e3de; --chip: #f1f0ec; --accent: #2a78d6; --magnet: #ef8a1f; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --ink: #f0efec; --muted: #a9a89f; --line: #34332f; --chip: #262624; --accent: #3987e5; --magnet: #f59a35; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -29,13 +29,38 @@
   .stage::before { left: 0; background: linear-gradient(90deg, var(--accent), transparent); }
   .stage::after { right: 0; background: linear-gradient(270deg, var(--accent), transparent); }
   .stage.lock-left::before, .stage.lock-right::after { opacity: 1; }
-  .pair { position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -9px; z-index: 7; cursor: ew-resize; display: none;
-    background: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 1px rgba(255,255,255,.8), 0 0 10px rgba(0,0,0,.35); }
-  .pair::after { content: ""; position: absolute; left: 5px; top: calc(50% - 14px); width: 8px; height: 28px; border-radius: 4px;
-    background: repeating-linear-gradient(180deg, #fff 0 2px, transparent 2px 5px); }
-  .pair:hover, .pair.dragging { background: color-mix(in srgb, var(--accent) 80%, transparent); }
-  .stage.joined .pair { display: block; }
-  .stage.joined .handle { pointer-events: none; opacity: 0; }
+  /* magnet: two dividers touching show a strip between their circles; blue on contact, orange (250 ms) once attached */
+  .pair { position: absolute; top: 0; bottom: 0; width: 12px; margin-left: -6px; z-index: 7; cursor: ew-resize; opacity: 0; pointer-events: none;
+    background: var(--accent); border-left: 1px solid rgba(255,255,255,.85); border-right: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 70%, transparent); transition: opacity .12s, background-color .25s ease-out, box-shadow .25s ease-out; }
+  .pair::after { content: ""; position: absolute; left: 3px; top: calc(50% - 12px); width: 4px; height: 24px; border-radius: 2px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.95) 0 2px, transparent 2px 5px); }
+  .stage.touch .pair { opacity: 1; }
+  .stage.magnet .pair { background: var(--magnet); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--magnet) 70%, transparent); }
+  .stage.joined .pair { pointer-events: auto; }
+  .stage.joined .pair:hover, .pair.dragging { filter: brightness(1.12); }
+  .handle { transition: transform .18s cubic-bezier(.2,.9,.3,1.2); }
+  .handle::before { transition: opacity .12s; }
+  .handle::after { transform: translateX(var(--pull, 0px)); transition: box-shadow .25s ease-out; }
+  .stage.touch .handle { width: 18px; margin-left: -9px; z-index: 8; }
+  .stage.touch .handle::before { opacity: 0; }
+  .stage.touch .handle::after { left: 1px; }
+  .stage.touch #H1 { transform: translateX(-15px); }
+  .stage.touch #H2 { transform: translateX(15px); }
+  .stage.magnet .handle::after { box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 3px var(--magnet); }
+  /* feedback: circles grow on hover / grab; a hint chip says what release will do; pulses on attach / detach */
+  .handle::after { transition: box-shadow .25s ease-out, scale .15s ease-out; }
+  .handle:hover::after, .handle:focus-visible::after { scale: 1.2; }
+  .handle.grabbed::after { scale: 1.3; }
+  .hint { position: absolute; left: 50%; bottom: 10px; translate: -50% 6px; z-index: 9; padding: 4px 10px; border-radius: 999px;
+    background: rgba(20,20,20,.82); color: #f4f4f2; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity .18s, translate .18s; }
+  .hint.on { opacity: 1; translate: -50% 0; }
+  .hint b { color: var(--magnet); font-weight: 600; } .hint i { color: #8fbaf0; font-style: normal; font-weight: 600; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--magnet); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  .pair.pulse { animation: pulse .45s ease-out; }
+  @keyframes snap { 0% { scale: 1.6; } 100% { scale: 1.3; } }
+  .handle.snapped::after { animation: snap .25s ease-out; }
   .tag { position: absolute; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(20,20,20,.75); color: #f0f0f0; font-size: 12px; z-index: 4; pointer-events: none; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; color: var(--muted); }
   .controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -47,7 +72,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there. Two handles left together become one blue divider: drag it to compare Hanatos with Athanor directly, double-click it to separate them. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there. Push the handles together until the strip between them turns orange and they stay magnetically attached: drag the strip to compare Hanatos with Athanor directly, pull a circle out to detach it. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -57,6 +82,7 @@
     <span class="tag" id="T0">Hanatos 2026</span><span class="tag" id="T1">Arctic 2026</span><span class="tag" id="T2">Athanor 2026 beta 2</span>
     <div class="handle" id="H1" role="slider" aria-label="Boundary Hanatos 2026 | Arctic 2026" tabindex="0"></div>
     <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic 2026 | Athanor 2026 beta 2" tabindex="0"></div>
+    <div class="hint" id="hint" aria-live="polite"></div>
     <div class="pair" id="pair" role="slider" aria-label="Joined boundary Hanatos 2026 | Athanor 2026 beta 2 (double-click to separate)" tabindex="0" title="Drag to compare Hanatos and Athanor; double-click to separate"></div>
   </div>
   <div class="controls">
@@ -108,7 +134,6 @@ function layout() {
   layers[1].style.clipPath = `inset(0 ${100 - cut[1] * 100}% 0 ${cut[0] * 100}%)`;
   layers[2].style.clipPath = `inset(0 0 0 ${cut[1] * 100}%)`;
   H[0].style.left = cut[0] * 100 + "%"; H[1].style.left = cut[1] * 100 + "%";
-  const joined = !anim && cut[1] - cut[0] <= GAP + 1e-6; stage.classList.toggle("joined", joined);
   pairEl.style.left = (cut[0] + cut[1]) * 50 + "%";
   [cut[0], cut[1] - cut[0], 1 - cut[1]].forEach((wd, i) => tags[i].style.display = wd < 0.04 ? "none" : "");
   tags[0].style.left = "8px"; tags[1].style.left = `calc(${cut[0] * 100}% + 8px)`; tags[2].style.left = `calc(${cut[1] * 100}% + 8px)`;
@@ -129,14 +154,37 @@ const picker = document.getElementById("picker");
 SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s); picker.appendChild(b); });
 // Dividers: a divider that runs into the other pushes it along (keeping a small gap); the pushed one returns to where it
 // was left (its home) as the first moves back. Spring mode (default on): on release both dividers spring back to where
-// they were when the drag began, as a damped spring (stiffness K, damping ratio ZETA), keeping the release velocity;
-// they push each other if they meet on the way. Off: dividers stay where they are dropped.
-// Edge lock: released within LOCK of a frame edge, a divider (and the one it pushes) snaps to that edge and stays there
-// (accent glow while it is in the zone). Two dividers left together form one joined divider (accent strip): drag it to
-// compare Hanatos with Athanor directly; double-click it to separate them again.
-const GAP = 0.01, K = 300, ZETA = 0.62, C = 2 * ZETA * Math.sqrt(K), LOCK = 0.04;
-let home = null, spring = true, rest = null, vel = [0, 0], anim = 0, bounce = 0.4;
+// they were when the drag began (damped spring, stiffness K, damping ratio ZETA: one short rebound), keeping the release
+// velocity. Off: dividers stay where they are dropped.
+// Edge lock: released within LOCK of a frame edge, a divider (and the one it pushes) settles onto that edge and stays
+// (accent glow while in the zone).
+// Magnet: when the dividers touch, a strip appears between their circles, blue, turning orange over 250 ms; released
+// once orange (or with Spring off) they stay attached: drag the strip to compare Hanatos with Athanor directly. Pull one
+// circle outward past BREAK px to detach it (it resists a little first); double-click the strip to separate to thirds.
+const GAP = 0.01, K = 300, ZETA = 0.62, C = 2 * ZETA * Math.sqrt(K), LOCK = 0.04, BREAK = 22, MAG_MS = 250;
+let home = null, spring = true, rest = null, vel = [0, 0], anim = 0, bounce = 0.4, attached = false, contactT = null;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const touching = () => cut[1] - cut[0] <= GAP + 1e-6;
+function contact(on) {
+  if (attached) return;
+  if (on && contactT === null) { contactT = performance.now(); stage.classList.add("touch");
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (contactT !== null) stage.classList.add("magnet"); }));
+    setTimeout(() => { if (contactT !== null && !attached) hint("Release to <b>attach</b>"); }, MAG_MS); }
+  if (!on && contactT !== null) { contactT = null; stage.classList.remove("touch", "magnet"); }
+}
+function setAttached(a) { const was = attached; attached = a; contactT = null; ["joined", "touch", "magnet"].forEach(c => stage.classList.toggle(c, a));
+  if (a && !was) { pulse(pairEl, "pulse"); hint("<b>Attached</b> · drag the strip to compare Hanatos | Athanor · pull a circle to detach", 2600); } }
+const hintEl = document.getElementById("hint"); let hintT = 0;
+function hint(html, ms) { clearTimeout(hintT); if (!html) { hintEl.classList.remove("on"); return; }
+  hintEl.innerHTML = html; hintEl.classList.add("on"); if (ms) hintT = setTimeout(() => hintEl.classList.remove("on"), ms); }
+function pulse(el, c) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+// what releasing now would do, shown while dragging a circle
+function dragHint(k, free) {
+  if (!free) return hint("Attached · pull further to <i>detach</i>");
+  if (lockTarget(k, cut[k])) return hint("Release to <i>lock</i> at the edge");
+  if (touching()) return hint(stage.classList.contains("magnet") && performance.now() - contactT >= MAG_MS ? "Release to <b>attach</b>" : "Hold to attach…");
+  hint(spring ? "Release to spring back · push into the other circle to attach" : "Release to drop here · push into the other circle to attach");
+}
 function setCut(k, x) {
   if (!home) home = [...cut];
   if (k === 0) { x = Math.min(Math.max(x, 0), 1 - GAP); cut[0] = home[0] = x; cut[1] = Math.max(home[1], x + GAP); }
@@ -144,7 +192,8 @@ function setCut(k, x) {
   layout();
 }
 function springBack() {
-  if (still.matches) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; layout(); return; }
+  const finish = () => { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; anim = 0; bounce = 0.4; setAttached(touching()); layout(); };
+  if (still.matches) { finish(); return; }
   let t0 = null;
   const step = t => {
     const dt = t0 === null ? 1 / 60 : Math.min(1 / 30, (t - t0) / 1000); t0 = t;
@@ -155,9 +204,8 @@ function springBack() {
       if (cut[1] - cut[0] < GAP) { const m = (cut[0] + cut[1]) / 2, v = (vel[0] + vel[1]) / 2;
         cut[0] = Math.min(1 - GAP, Math.max(0, m - GAP / 2)); cut[1] = cut[0] + GAP; vel = [v, v]; }
     }
-    const done = cut.every((c, i) => Math.abs(c - rest[i]) < 2e-4 && Math.abs(vel[i]) < 2e-3);
-    if (done) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; anim = 0; bounce = 0.4; } else anim = requestAnimationFrame(step);
-    layout();
+    if (cut.every((c, i) => Math.abs(c - rest[i]) < 2e-4 && Math.abs(vel[i]) < 2e-3)) finish();
+    else { anim = requestAnimationFrame(step); layout(); }
   };
   anim = requestAnimationFrame(step);
 }
@@ -179,21 +227,34 @@ function dragHandle(k) {
   H[k].addEventListener("pointerdown", e => {
     e.stopPropagation(); H[k].setPointerCapture(e.pointerId);
     cancelAnimationFrame(anim); anim = 0; vel = [0, 0];
-    if (spring && !rest) rest = [...cut];          // grabbed mid-flight: keep the original rest
-    home = [...cut]; let last = null;
-    const move = ev => { const r = stage.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width;
+    const r = stage.getBoundingClientRect(), out = k === 0 ? -1 : 1;   // outward direction of this circle
+    let free = !attached, anchor = cut[k], last = null;
+    if (attached) rest = null; else if (spring && !rest) rest = [...cut];   // grabbed mid-flight: keep the original rest
+    home = [...cut]; H[k].classList.add("grabbed"); dragHint(k, free);
+    const move = ev => { const x = (ev.clientX - r.left) / r.width;
+      if (!free) {
+        const away = (x - anchor) * out * r.width;                       // px pulled outward
+        if (away < BREAK) {
+          if (away > 0) { H[k].style.setProperty("--pull", out * away * 0.35 + "px"); dragHint(k, false); return; }   // magnet resists
+          H[k].style.setProperty("--pull", "0px"); setCut(k, x); anchor = cut[k]; lockFeedback(k, cut[k]); return;   // pushes both
+        }
+        free = true; H[k].style.setProperty("--pull", "0px"); setAttached(false); home = [...cut]; vel = [0, 0]; pulse(H[k], "snapped");   // snapped off
+      }
       if (last && ev.timeStamp > last.t) { const v = (x - last.x) / ((ev.timeStamp - last.t) / 1000); vel[k] = 0.6 * vel[k] + 0.4 * v; }
-      last = { x, t: ev.timeStamp }; setCut(k, x); lockFeedback(k, cut[k]); };
+      last = { x, t: ev.timeStamp }; setCut(k, x); contact(touching()); lockFeedback(k, cut[k]); dragHint(k, true); };
     const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); H[k].removeEventListener("pointercancel", up);
-      lockFeedback(k, null);
+      H[k].style.setProperty("--pull", "0px"); lockFeedback(k, null); H[k].classList.remove("grabbed"); hint(null);
       const t = lockTarget(k, cut[k]);
-      if (t) { vel = [0, 0]; animateTo(t, 0); return; }                 // edge lock: settle onto the edge, no bounce
+      if (t) { vel = [0, 0]; animateTo(t, 0); hint("<i>Locked</i> at the edge · drag the circle back out", 1800); return; }                 // edge lock: settle onto the edge, no bounce
+      if (!free) { layout(); return; }                                   // still attached
+      if (touching() && (!spring || performance.now() - contactT >= MAG_MS)) { rest = null; vel = [0, 0]; setAttached(true); layout(); return; }
+      contact(false);
       if (spring && rest) { if (!last || performance.now() - last.t > 80) vel[k] = 0;   // held still before letting go
-        const o = 1 - k; vel[o] = Math.abs(cut[1] - cut[0] - GAP) < 1e-6 ? vel[k] : 0; springBack(); } else { vel = [0, 0]; rest = null; layout(); } };
+        const o = 1 - k; vel[o] = touching() ? vel[k] : 0; springBack(); } else { vel = [0, 0]; rest = null; layout(); } };
     H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up); H[k].addEventListener("pointercancel", up);
   });
   H[k].addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0; if (!d) return;
-    cancelAnimationFrame(anim); anim = 0; rest = null; vel = [0, 0]; setCut(k, cut[k] + d); e.preventDefault(); });
+    cancelAnimationFrame(anim); anim = 0; rest = null; vel = [0, 0]; setCut(k, cut[k] + d); setAttached(touching()); e.preventDefault(); });
 }
 dragHandle(0); dragHandle(1);
 function setPair(m) { m = Math.min(Math.max(m, GAP / 2), 1 - GAP / 2); cut = [m - GAP / 2, m + GAP / 2]; home = [...cut]; rest = null; layout(); }
@@ -204,9 +265,11 @@ pairEl.addEventListener("pointerdown", e => {
   const up = () => { pairEl.classList.remove("dragging"); pairEl.removeEventListener("pointermove", move); pairEl.removeEventListener("pointerup", up); pairEl.removeEventListener("pointercancel", up); };
   pairEl.addEventListener("pointermove", move); pairEl.addEventListener("pointerup", up); pairEl.addEventListener("pointercancel", up);
 });
-pairEl.addEventListener("dblclick", e => { e.stopPropagation(); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); });
+pairEl.addEventListener("pointerenter", () => { if (attached && !pairEl.classList.contains("dragging")) hint("Drag to compare · double-click or pull a circle to separate", 1800); });
+const separate = () => { setAttached(false); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); };
+pairEl.addEventListener("dblclick", e => { e.stopPropagation(); separate(); });
 pairEl.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0;
-  if (e.key === "Enter") { animateTo([1 / 3, 2 / 3], 0.4); e.preventDefault(); return; }
+  if (e.key === "Enter") { separate(); e.preventDefault(); return; }
   if (!d) return; setPair((cut[0] + cut[1]) / 2 + d); e.preventDefault(); });
 const sb = document.getElementById("spring");
 sb.onclick = () => { spring = !spring; sb.setAttribute("aria-pressed", spring); sb.textContent = "Spring: " + (spring ? "on" : "off");
