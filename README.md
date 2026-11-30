@@ -120,14 +120,22 @@ regions matter, the measured spectra are used in the simulations rather than CIE
    cell's chromaticity, and the mix fades in over 90–98 % so the interior is untouched. Cells outside the locus take
    their ray's locus spectrum, the limit of the mix, because spektrafilm's cubic lookup reads a 4 × 4 block of cells and
    so reads outside cells for colours from about 96 % saturation on. The construction is deterministic, smooth in hue and
-   saturation, and needs no fitting. Code: [src/rim3.py](src/rim3.py).
+   saturation, and needs no fitting. The small remaining colour error is corrected multiplicatively, R → R·exp(c·A)
+   with three numbers c solved by Newton's method (A: the D65-weighted colour-matching functions), which cannot empty a
+   band; a cell this cannot fix gets the additive projection with a floor (no band below 30 % of its value). Single
+   faint cells left within the rim (d < 0.97) are raised to their 3 × 3 neighbourhood median and corrected the same way.
+   Code: [src/rim3.py](src/rim3.py), [src/expfix.py](src/expfix.py).
    *Why it changed:* beta 2 fitted a sigmoid-polynomial spectrum (Jakob & Hanika 2019, own implementation,
    [src/rim.py](src/rim.py)) per cell. Hanatos stepped through the table one wavelength at a time and found ragged rims:
    744 of about 3,700 rim cells had failed the fit and kept their raw spectra, the fit had nearly no penalty left near
    the locus, so neighbouring cells landed on different spectra, and the cells outside the locus held leftovers of the
-   build. See the wavelength-sweep check in section 4 and the slices below.
+   build. A first beta 2.1 (same day) still had about 180 single dark cells in individual bands: the colour fix
+   (step 8) projected cells onto their colour and clipped negative values to zero. Found by the author in the
+   wavelength-sweep animation; beta 2.1 now uses the non-clipping correction above.
+   See the wavelength-sweep check in section 4 and the slices below.
 8. **Colour fix (new in beta 2).** Cells whose colour is off by more than 10⁻⁴ in xy are projected onto their exact
-   chromaticity (minimum-norm change, R ≥ 0); exact cells are untouched. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2
+   chromaticity (minimum-norm change, R ≥ 0); exact cells are untouched. Beta 2.1 uses the multiplicative correction of
+   step 7 instead ([src/expfix.py](src/expfix.py)), so no band is clipped to zero. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2
    6.2·10⁻⁴. Code: [src/fixcolour.py](src/fixcolour.py).
 9. Settings (12 components, 80 neighbours, 25 % shrinkage) were held at their initial values: a grid over 8–16, 40–160
    and 10–50 % changed cross-validated error by less than 0.008 stops.
@@ -188,6 +196,8 @@ At s = 0.995 every table spikes in deep red (645–660 nm), where the locus fold
 tell those wavelengths apart.
 
 ![Table slices at six wavelengths: beta 2, beta 2.1, Arctic](figures/rim_slices.png)
+
+Animation of the same slices from 380 to 780 nm, beta 2 beside beta 2.1: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b21.mp4).
 
 *Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). Beta 2's rim is ragged at
 500 and 530 nm; beta 2.1's rim is smooth, and outside the locus each cell carries its ray's locus wavelength (the bright
@@ -270,7 +280,7 @@ discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Ou
 | Kinks, inner p99 | 0.042 | 0.042 | 0.048 | 0.083 | 0.273 |
 | Spectral twin, inner p99 | 0.23 | 0.23 | 0.21 | 0.32 | 0.42 |
 | Path LUT peak (skin → vegetation) | 0.125 | 0.125 | 0.122 | 0.129 | 0.118 |
-| Cells with a zero band (R = 0) | 10 % | 8 % | 10 % | 50 % | 1 % |
+| Cells with a zero band (R = 0) | 9 % | 8 % | 10 % | 50 % | 1 % |
 
 **How to read the sheets.** Each map is drawn over the table's own chromaticity square. A film layer's exposure is split
 into a *colour part* (what any spectrum of that colour gives) and a *LUT part* (what this table's choice of spectrum adds).
@@ -281,7 +291,7 @@ Arctic is smoother in film stretch; Athanor has fewer kinks and far fewer zero b
 but the most stretch and kinks. Beta 2 removes beta 1's thin rim of colour error along the spectral locus and its step at
 730 nm; its fine ripples are thinner but not gone. Beta 2.1 leaves every value inside the sRGB triangle as in
 beta 2; its rim follows the locus spectra, so more rim cells have a zero band (locus spectra are narrow) and the change
-along a ray to the locus is steeper (ray max 1.40 → 2.70, Portra 400 D55) but smooth across hues.
+along a ray to the locus is steeper (ray max 1.40 → 2.69, Portra 400 D55) but smooth across hues.
 
 All sheets, one folder per version (other films and lights, UltraMax 400 included for beta 2, and a characterisation
 sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
@@ -399,7 +409,7 @@ These samples illustrate the measured differences; they are not a perceptual stu
 ## 8. Reproduction
 
 - `src/build_beta2_1.sh`: beta 2.1 = the beta 2 build below, then the rim (`src/rim3.py`, from 0.9, fade 0.08) and the
-  colour fix. `src/sweep.py <table>`: the wavelength-sweep check.
+  colour fix (`src/expfix.py`). `src/sweep.py <table>`: the wavelength-sweep check. `src/expfix.py`: the non-clipping colour fix.
 - `src/build_beta2.sh`: the whole beta 2 build (environment `PY`, `SPEKTRA_LUTS`, `SPEKTRA_WORK`, `SPEKTRA_PROJECT`):
   per-cell solution (`src/build_alchemy2026_a8.py --public --clean --issa 2000 --tails`, HR-1 pooled with `A8_POOL=4`),
   smoothing (`src/smooth_all_a7.py`), the purple step (`src/blend_purple.py`), the rim (`src/rim.py`) and the colour fix

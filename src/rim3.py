@@ -5,12 +5,14 @@ penalty). v3 is deterministic: for a cell at saturation d on its ray from white,
   R1 = the 5 nm locus point the ray reaches: two adjacent bands (or 700 / 380 nm on the purple line) weighted by where the
        ray crosses the polygon edge, normalised to X+Y+Z = 1 (its chromaticity is exactly that crossing),
   mix = (1 - a) R0 + a R1 with a = (d - d0') / (1 - d0'), d0' = R0's own saturation on the ray, so the mix lands on the
-  cell's chromaticity (exact up to R0's own small error, then a tiny min-norm fix).
+  cell's chromaticity (exact up to R0's own small error, then a smooth multiplicative fix R exp(c . A), never clipping).
 Cells between D0 and D0 + FADE are blended from the table into the mix (smoothstep), so the table interior is untouched.
 Cells outside the polygon get their ray's R1. Smooth in hue and saturation by construction; covers the purple line the same way. No fitted values from other tables.
 usage: rim3.py <in.npy> <out.npy> [D0 FADE]"""
-import sys, numpy as np, colour
+import sys, os, numpy as np, colour
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import expfix
 from matplotlib.path import Path
+from scipy.ndimage import median_filter
 from spektrafilm.utils import spectral_upsampling as su
 sh = colour.SpectralShape(380, 780, 5); CMF = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(sh).values
 D65 = colour.SDS_ILLUMINANTS["D65"].copy().align(sh).values; A = ((D65[:, None] * CMF) / (D65 @ CMF)[1]).T
@@ -37,7 +39,9 @@ def main(src, dst, D0=0.9, FADE=0.08):
     m = ins & (d >= D0); P = xy[m]; dm = d[m]; bm, km, um = b.reshape(n, n)[m], k.reshape(n, n)[m], u.reshape(n, n)[m]; dr = dirs[m]
     # R0: bilinear sample on the ray at D0
     q = W + dr * (D0 * bm)[:, None]; tc = su._tri2quad(q) * (n - 1); i0 = np.clip(np.floor(tc).astype(int), 0, n - 2); f = tc - i0
-    R0 = sum(((f[:, 0] if a_ else 1 - f[:, 0]) * (f[:, 1] if c_ else 1 - f[:, 1]))[:, None] * T[i0[:, 0] + a_, i0[:, 1] + c_] for a_ in (0, 1) for c_ in (0, 1))
+    # sampled from a 3x3 median of the table (in log, per band) so a single faulty base cell cannot run out along its ray
+    Tm = np.exp(median_filter(np.log(np.maximum(T, 1e-6)), size=(3, 3, 1)))
+    R0 = sum(((f[:, 0] if a_ else 1 - f[:, 0]) * (f[:, 1] if c_ else 1 - f[:, 1]))[:, None] * Tm[i0[:, 0] + a_, i0[:, 1] + c_] for a_ in (0, 1) for c_ in (0, 1))
     R0 = R0 / (R0 @ A.T).sum(1, keepdims=True); X0 = R0 @ A.T; c0 = X0[:, :2] / X0.sum(1, keepdims=True)
     d0 = np.einsum("ij,ij->i", c0 - W, dr) / bm                                # R0's own saturation along the ray
     # R1: spike pair on the crossed edge, weights chosen so its chromaticity is the crossing point
@@ -51,8 +55,20 @@ def main(src, dst, D0=0.9, FADE=0.08):
     Tn = T[m] / np.fmax((T[m] @ A.T).sum(1, keepdims=True), 1e-12); w = np.clip((dm - D0) / FADE, 0, 1); w = w * w * (3 - 2 * w)
     R = (1 - w)[:, None] * Tn + w[:, None] * mix; R = R / (R @ A.T).sum(1, keepdims=True)
     cc = np.concatenate([P, 1 - P.sum(1, keepdims=True)], 1); AAi = np.linalg.inv(A @ A.T)
-    for _ in range(30): R = np.maximum(R - (R @ A.T - cc) @ AAi @ A, 0)
+    # exact colour by a smooth multiplicative correction (expfix.py): never clips a band to zero (the 2026-11-30 black hole)
+    R, _ok = expfix.fix(R, cc)
     out = T.copy(); out[m] = R
+    # despeckle the rim: a band below 30 % of its 3x3 log-median (rim cells with d < 0.97; nearer the locus spectra are narrow by nature) is raised to that median, then the cell's
+    # exact colour is restored with the non-clipping correction (expfix); single-cell specks came from cells that needed a
+    # large colour correction (2026-11-30, the 545 nm speck the user found)
+    for _ in range(2):
+        Lm = np.exp(median_filter(np.log(np.maximum(out, 1e-6)), size=(3, 3, 1)))
+        low = (m & (d < 0.97))[..., None] & (out < 0.3 * Lm) & (np.arange(NB) <= KMAX)[None, None]
+        cl = low.any(-1)
+        if not cl.any(): break
+        Rd = np.where(low, Lm, out)[cl]; ccl = np.concatenate([xy[cl], 1 - xy[cl].sum(-1, keepdims=True)], -1)
+        Rd, _ = expfix.fix(Rd, ccl, fallback=False); out[cl] = Rd   # no floored fallback here: a raised cell that cannot be made exact smoothly stays slightly off-colour
+        print(f"despeckle: {int(cl.sum())} cells, {int(low.sum())} bands raised")
     # outside the 380-700 nm polygon: the ray's locus spectrum R1 (the limit of the mix at d = 1), so the table is
     # continuous across the locus for spektrafilm's 4x4 cubic lookup
     o = ~ins; ko, uo = k.reshape(n, n)[o], u.reshape(n, n)[o]; ok_ = np.isfinite(b.reshape(n, n)[o]); ko = np.where(ok_, ko, 0); k1o = (ko + 1) % (KMAX + 1)

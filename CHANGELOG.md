@@ -13,9 +13,16 @@
   s = 0.98: 2.11 → 0.012 (Arctic 2026: 0.034 / 0.066).
 - **Unchanged inside 90 % saturation:** character checks, held-out skin / Munsell / UEF scores and the atlas values inside
   the sRGB triangle are identical to beta 2, and every photographic sample renders identically. The rim itself is
-  sharper along rays (LUT ray max, Portra 400 D55, 1.40 → 2.70) and cells with a zero band rise 8 % → 10 %
+  sharper along rays (LUT ray max, Portra 400 D55, 1.40 → 2.69) and cells with a zero band rise 8 % → 9 %
   (locus spectra are narrow by nature). A first version starting at 85 % worsened kinks inside the sRGB triangle
   (0.042 → 0.124) and was not kept.
+- **Same-day update: no more black specks.** The author found a dark speck at 545 nm in the sweep animation. About 180
+  rim cells had single bands clipped to zero by the colour fix (additive projection, negatives set to 0). The colour is
+  now corrected multiplicatively, R·exp(c·A), which cannot empty a band (`src/expfix.py`); cells it cannot fix get the
+  additive projection with a floor (no band below 30 % of its value), and single faint rim cells (d < 0.97) are raised
+  to their neighbourhood median and corrected again. Specks (a band more than 10× below its 3 × 3 median, d 0.9–0.99):
+  beta 2 333, first beta 2.1 179, now 0. Sweep, gates, held-out scores and interior atlas values unchanged; cells with
+  a zero band 10 % → 9 %. Animation: `figures/wavelength_sweep_b2_vs_b21.mp4`.
 - New table `tables/athanor2026beta2_1_reflectance_xy_tc.{npy,toml}` (identifier `athanor2026beta2_1`); beta 2 and
   beta 1 stay in `tables/`. Comparator and samples now show beta 2.1; atlas in `docs/atlas/beta2_1/`.
 
