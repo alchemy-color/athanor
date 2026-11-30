@@ -139,6 +139,28 @@ density in the scanned negative. Exposure is fitted on the six ColorChecker Clas
 greys (HR-1 frames). Reported: the rms density difference between the upsampler path and the measured-spectra path
 ("vs true"), which isolates the upsampler from film-model error.
 
+**Why a camera scan, not Status M densitometry.** Spektrafilm describes each film by Status M density curves, but it
+turns them into spectral dye densities. A simulated negative therefore has a full transmittance spectrum, and any
+instrument can read it if its spectral response is known. Status M is simply one such reading: narrow bands placed on
+the dye peaks.
+
+The negatives were digitised as camera raw with a Sony A7 IV, backlit by a Yujiled D50 LED. Both spectra are known:
+PhysLight's sensitivities for the camera, and the author's own measurement of the LED. So the chain reads each simulated
+negative exactly as the scan did: transmittance × LED × A7 IV sensitivities, as density over the film base. It compares
+the result with the real camera-raw density, patch by patch. No conversion to Status M is needed, and none is
+approximated.
+
+This approach has three practical advantages:
+- One raw frame measures every patch of a chart at once (140 on the SG, more on the HR-1), across six film stocks. A
+  spot densitometer could not do that at this scale.
+- The LED is broadband and smooth (CIE Ra 98, TM-30 Rf 96). Unlike a narrow-band scanning light, it doesn't let small
+  spectral errors in the dyes swing the reading.
+- The camera's bands are wider and overlap more than Status M's, so the test is stricter on dye shape away from the
+  peaks. That is where upsampler differences show up.
+
+Every upsampler goes through the same scan model, so the comparison between tables is fair. The absolute error
+(0.07–0.11 D) includes both this scan model and the film model.
+
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
 the D65 white, in milli-stops: a proxy for banding in smooth gradients.
 
