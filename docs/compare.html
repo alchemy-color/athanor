@@ -51,6 +51,9 @@
     background: rgba(20,20,20,.82); color: #f4f4f2; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0;
     transition: opacity .18s, translate .18s; }
   .hint.on { opacity: 1; translate: -50% 0; }
+  /* while any drag is held (divider, section, strip, pan) the labels and hints stay hidden */
+  .stage.held .tag, .stage.held .hint.on { opacity: 0; }
+  .tag { transition: opacity .12s; }
   .hint b { color: var(--magnet); font-weight: 600; } .hint i { color: #8fbaf0; font-style: normal; font-weight: 600; }
   @keyframes pulse { 0% { scale: 1 1; } 40% { scale: 2.4 1; } 100% { scale: 1 1; } }
   .pair.pulse::before { animation: pulse .35s ease-out; }
@@ -276,6 +279,10 @@ function beginDivider(k, e, el, off = 0) {
       last = { x, t: ev.timeStamp }; setCut(k, x); contact(touching()); lockFeedback(k, cut[k]); dragHint(k, true); };
     const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); stage.classList.remove("area-drag");
       H[k].style.setProperty("--pull", "0px"); lockFeedback(k, null); H[k].classList.remove("grabbed"); hint(null);
+      if (free && touching() && contactT !== null && (!spring || performance.now() - contactT >= MAG_MS)) {   // joined (magnet orange): merge first, also at an edge
+        const m = (cut[0] + cut[1]) / 2, ed = m <= LOCK + GAP ? "left" : m >= 1 - LOCK - GAP ? "right" : null;
+        if (ed) { cut = ed === "left" ? [0, GAP] : [1 - GAP, 1]; locked = [true, true]; } else locked = [false, false];
+        home = [...cut]; rest = null; vel = [0, 0]; setAttached(true); layout(); return; }
       const t = lockTarget(k, cut[k]);
       if (t) { vel = [0, 0]; locked = t.map(v => v <= GAP + 1e-6 || v >= 1 - GAP - 1e-6); animateTo(t, 0); hint("<i>Locked</i> at the edge · drag the circle back out", 1800); return; }                 // edge lock: settle onto the edge, no bounce
       if (!free) { layout(); return; }                                   // still attached
@@ -308,7 +315,9 @@ pairEl.addEventListener("pointerdown", e => {
 pairEl.addEventListener("pointerenter", () => { if (attached && !pairEl.classList.contains("dragging")) hint("Drag to compare · double-click or pull a circle to separate", 1800); });
 const separate = () => { locked = [false, false]; setAttached(false); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); };
 pairEl.addEventListener("dblclick", e => { e.stopPropagation(); separate(); });
-stage.addEventListener("dblclick", e => { e.preventDefault(); separate(); });   // double-click the image: dividers back to thirds
+stage.addEventListener("dblclick", e => { e.preventDefault(); separate(); });
+stage.addEventListener("pointerdown", e => { if (e.button === 0) stage.classList.add("held"); }, true);   // capture: also sees handle / strip drags
+["pointerup", "pointercancel"].forEach(t => addEventListener(t, () => stage.classList.remove("held"), true));   // double-click the image: dividers back to thirds
 pairEl.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0;
   if (e.key === "Enter") { separate(); e.preventDefault(); return; }
   if (!d) return; setPair((cut[0] + cut[1]) / 2 + d); e.preventDefault(); });
