@@ -24,6 +24,18 @@
   .handle { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; z-index: 5; }
   .handle::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
   .handle::after { content: ""; position: absolute; left: 4px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  .handle.locking::before, .handle.locking::after { background: var(--accent); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 12px 2px var(--accent); }
+  .stage::before, .stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .12s; }
+  .stage::before { left: 0; background: linear-gradient(90deg, var(--accent), transparent); }
+  .stage::after { right: 0; background: linear-gradient(270deg, var(--accent), transparent); }
+  .stage.lock-left::before, .stage.lock-right::after { opacity: 1; }
+  .pair { position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -9px; z-index: 7; cursor: ew-resize; display: none;
+    background: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 1px rgba(255,255,255,.8), 0 0 10px rgba(0,0,0,.35); }
+  .pair::after { content: ""; position: absolute; left: 5px; top: calc(50% - 14px); width: 8px; height: 28px; border-radius: 4px;
+    background: repeating-linear-gradient(180deg, #fff 0 2px, transparent 2px 5px); }
+  .pair:hover, .pair.dragging { background: color-mix(in srgb, var(--accent) 80%, transparent); }
+  .stage.joined .pair { display: block; }
+  .stage.joined .handle { pointer-events: none; opacity: 0; }
   .tag { position: absolute; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(20,20,20,.75); color: #f0f0f0; font-size: 12px; z-index: 4; pointer-events: none; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; color: var(--muted); }
   .controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -35,7 +47,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2, Hanatos 2026, Arctic 2026</h1>
-  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
+  <p class="sub">Drag the two white handles to move the boundaries between the three renders; a handle pushes the other one when they meet. With Spring on, both spring back when you let go; turn it off to leave them where you drop them. Release a handle at a frame edge and it locks there. Two handles left together become one blue divider: drag it to compare Hanatos with Athanor directly, double-click it to separate them. Scroll or use the buttons to zoom; drag the image to pan when zoomed.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
     <img class="sizer" id="sizer" alt="">
@@ -45,6 +57,7 @@
     <span class="tag" id="T0">Hanatos 2026</span><span class="tag" id="T1">Arctic 2026</span><span class="tag" id="T2">Athanor 2026 beta 2</span>
     <div class="handle" id="H1" role="slider" aria-label="Boundary Hanatos 2026 | Arctic 2026" tabindex="0"></div>
     <div class="handle" id="H2" role="slider" aria-label="Boundary Arctic 2026 | Athanor 2026 beta 2" tabindex="0"></div>
+    <div class="pair" id="pair" role="slider" aria-label="Joined boundary Hanatos 2026 | Athanor 2026 beta 2 (double-click to separate)" tabindex="0" title="Drag to compare Hanatos and Athanor; double-click to separate"></div>
   </div>
   <div class="controls">
     <button id="zin" type="button">Zoom +</button><button id="zout" type="button">Zoom −</button><button id="zreset" type="button">Reset</button><button id="spring" type="button" aria-pressed="true" title="Spring-loaded dividers: they spring back when released">Spring: on</button>
@@ -88,12 +101,16 @@ const stage = document.getElementById("stage"), sizer = document.getElementById(
 const layers = [0, 1, 2].map(i => document.getElementById("L" + i)), imgs = layers.map(l => l.querySelector("img"));
 const tags = [0, 1, 2].map(i => document.getElementById("T" + i)), H = [document.getElementById("H1"), document.getElementById("H2")];
 let cut = [1 / 3, 2 / 3], zoom = 1, pan = [0, 0];
+const pairEl = document.getElementById("pair");
 function layout() {
   const w = stage.clientWidth, h = stage.clientHeight;
   layers[0].style.clipPath = `inset(0 ${100 - cut[0] * 100}% 0 0)`;
   layers[1].style.clipPath = `inset(0 ${100 - cut[1] * 100}% 0 ${cut[0] * 100}%)`;
   layers[2].style.clipPath = `inset(0 0 0 ${cut[1] * 100}%)`;
   H[0].style.left = cut[0] * 100 + "%"; H[1].style.left = cut[1] * 100 + "%";
+  const joined = !anim && cut[1] - cut[0] <= GAP + 1e-6; stage.classList.toggle("joined", joined);
+  pairEl.style.left = (cut[0] + cut[1]) * 50 + "%";
+  [cut[0], cut[1] - cut[0], 1 - cut[1]].forEach((wd, i) => tags[i].style.display = wd < 0.04 ? "none" : "");
   tags[0].style.left = "8px"; tags[1].style.left = `calc(${cut[0] * 100}% + 8px)`; tags[2].style.left = `calc(${cut[1] * 100}% + 8px)`;
   pan[0] = Math.min(0, Math.max(w - w * zoom, pan[0])); pan[1] = Math.min(0, Math.max(h - h * zoom, pan[1]));
   imgs.forEach(im => im.style.transform = `translate(${pan[0]}px, ${pan[1]}px) scale(${zoom})`);
@@ -114,8 +131,11 @@ SAMPLES.forEach(s => { const b = document.createElement("button"); b.type = "but
 // was left (its home) as the first moves back. Spring mode (default on): on release both dividers spring back to where
 // they were when the drag began, as a damped spring (stiffness K, damping ratio ZETA), keeping the release velocity;
 // they push each other if they meet on the way. Off: dividers stay where they are dropped.
-const GAP = 0.01, K = 160, ZETA = 0.3, C = 2 * ZETA * Math.sqrt(K);
-let home = null, spring = true, rest = null, vel = [0, 0], anim = 0;
+// Edge lock: released within LOCK of a frame edge, a divider (and the one it pushes) snaps to that edge and stays there
+// (accent glow while it is in the zone). Two dividers left together form one joined divider (accent strip): drag it to
+// compare Hanatos with Athanor directly; double-click it to separate them again.
+const GAP = 0.01, K = 300, ZETA = 0.62, C = 2 * ZETA * Math.sqrt(K), LOCK = 0.04;
+let home = null, spring = true, rest = null, vel = [0, 0], anim = 0, bounce = 0.4;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 function setCut(k, x) {
   if (!home) home = [...cut];
@@ -124,22 +144,36 @@ function setCut(k, x) {
   layout();
 }
 function springBack() {
-  if (still.matches) { cut = [...rest]; home = [...rest]; rest = null; layout(); return; }
+  if (still.matches) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; layout(); return; }
   let t0 = null;
   const step = t => {
     const dt = t0 === null ? 1 / 60 : Math.min(1 / 30, (t - t0) / 1000); t0 = t;
     for (let n = 0; n < 4; n++) {          // 4 sub-steps per frame: stable, smooth
       const h = dt / 4;
       for (let i = 0; i < 2; i++) { vel[i] += (-K * (cut[i] - rest[i]) - C * vel[i]) * h; cut[i] += vel[i] * h;
-        if (cut[i] < 0) { cut[i] = 0; vel[i] = -0.4 * vel[i]; } if (cut[i] > 1) { cut[i] = 1; vel[i] = -0.4 * vel[i]; } }
+        if (cut[i] < 0) { cut[i] = 0; vel[i] = -bounce * vel[i]; } if (cut[i] > 1) { cut[i] = 1; vel[i] = -bounce * vel[i]; } }
       if (cut[1] - cut[0] < GAP) { const m = (cut[0] + cut[1]) / 2, v = (vel[0] + vel[1]) / 2;
-        cut[0] = Math.max(0, m - GAP / 2); cut[1] = Math.min(1, cut[0] + GAP); vel = [v, v]; }
+        cut[0] = Math.min(1 - GAP, Math.max(0, m - GAP / 2)); cut[1] = cut[0] + GAP; vel = [v, v]; }
     }
     const done = cut.every((c, i) => Math.abs(c - rest[i]) < 2e-4 && Math.abs(vel[i]) < 2e-3);
-    if (done) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; anim = 0; } else anim = requestAnimationFrame(step);
+    if (done) { cut = [...rest]; home = [...rest]; rest = null; vel = [0, 0]; anim = 0; bounce = 0.4; } else anim = requestAnimationFrame(step);
     layout();
   };
   anim = requestAnimationFrame(step);
+}
+function animateTo(target, b) { cancelAnimationFrame(anim); anim = 0; rest = target; bounce = b; springBack(); }
+// where a divider released at x locks, or null: k = 0 at the right edge takes both along, at the left edge goes alone; k = 1 mirrored
+function lockTarget(k, x) {
+  if (k === 0 && x >= 1 - GAP - LOCK) return [1 - GAP, 1];
+  if (k === 0 && x <= LOCK) return [0, Math.max(cut[1], GAP)];
+  if (k === 1 && x <= GAP + LOCK) return [0, GAP];
+  if (k === 1 && x >= 1 - LOCK) return [Math.min(cut[0], 1 - GAP), 1];
+  return null;
+}
+function lockFeedback(k, x) {
+  const t = x === null ? null : lockTarget(k, x), side = t && (t[k] <= GAP ? "left" : "right");
+  stage.classList.toggle("lock-left", side === "left"); stage.classList.toggle("lock-right", side === "right");
+  H.forEach((h, i) => h.classList.toggle("locking", !!t && i === k));
 }
 function dragHandle(k) {
   H[k].addEventListener("pointerdown", e => {
@@ -149,20 +183,35 @@ function dragHandle(k) {
     home = [...cut]; let last = null;
     const move = ev => { const r = stage.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width;
       if (last && ev.timeStamp > last.t) { const v = (x - last.x) / ((ev.timeStamp - last.t) / 1000); vel[k] = 0.6 * vel[k] + 0.4 * v; }
-      last = { x, t: ev.timeStamp }; setCut(k, x); };
+      last = { x, t: ev.timeStamp }; setCut(k, x); lockFeedback(k, cut[k]); };
     const up = () => { H[k].removeEventListener("pointermove", move); H[k].removeEventListener("pointerup", up); H[k].removeEventListener("pointercancel", up);
+      lockFeedback(k, null);
+      const t = lockTarget(k, cut[k]);
+      if (t) { vel = [0, 0]; animateTo(t, 0); return; }                 // edge lock: settle onto the edge, no bounce
       if (spring && rest) { if (!last || performance.now() - last.t > 80) vel[k] = 0;   // held still before letting go
-        const o = 1 - k; vel[o] = Math.abs(cut[1] - cut[0] - GAP) < 1e-6 ? vel[k] : 0; springBack(); } else vel = [0, 0]; };
+        const o = 1 - k; vel[o] = Math.abs(cut[1] - cut[0] - GAP) < 1e-6 ? vel[k] : 0; springBack(); } else { vel = [0, 0]; rest = null; layout(); } };
     H[k].addEventListener("pointermove", move); H[k].addEventListener("pointerup", up); H[k].addEventListener("pointercancel", up);
   });
   H[k].addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0; if (!d) return;
     cancelAnimationFrame(anim); anim = 0; rest = null; vel = [0, 0]; setCut(k, cut[k] + d); e.preventDefault(); });
 }
+dragHandle(0); dragHandle(1);
+function setPair(m) { m = Math.min(Math.max(m, GAP / 2), 1 - GAP / 2); cut = [m - GAP / 2, m + GAP / 2]; home = [...cut]; rest = null; layout(); }
+pairEl.addEventListener("pointerdown", e => {
+  e.stopPropagation(); pairEl.setPointerCapture(e.pointerId); pairEl.classList.add("dragging");
+  const r = stage.getBoundingClientRect(), off = (e.clientX - r.left) / r.width - (cut[0] + cut[1]) / 2;
+  const move = ev => setPair((ev.clientX - r.left) / r.width - off);
+  const up = () => { pairEl.classList.remove("dragging"); pairEl.removeEventListener("pointermove", move); pairEl.removeEventListener("pointerup", up); pairEl.removeEventListener("pointercancel", up); };
+  pairEl.addEventListener("pointermove", move); pairEl.addEventListener("pointerup", up); pairEl.addEventListener("pointercancel", up);
+});
+pairEl.addEventListener("dblclick", e => { e.stopPropagation(); vel = [0, 0]; animateTo([1 / 3, 2 / 3], 0.4); });
+pairEl.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -0.02 : e.key === "ArrowRight" ? 0.02 : 0;
+  if (e.key === "Enter") { animateTo([1 / 3, 2 / 3], 0.4); e.preventDefault(); return; }
+  if (!d) return; setPair((cut[0] + cut[1]) / 2 + d); e.preventDefault(); });
 const sb = document.getElementById("spring");
 sb.onclick = () => { spring = !spring; sb.setAttribute("aria-pressed", spring); sb.textContent = "Spring: " + (spring ? "on" : "off");
   if (!spring && anim) { cancelAnimationFrame(anim); anim = 0; cut = [...rest]; home = [...rest]; vel = [0, 0]; layout(); }
   if (!spring) rest = null; };
-dragHandle(0); dragHandle(1);
 function zoomAt(f, cx, cy) { const nz = Math.min(8, Math.max(1, zoom * f)); pan[0] = cx - (cx - pan[0]) * nz / zoom; pan[1] = cy - (cy - pan[1]) * nz / zoom; zoom = nz; layout(); }
 stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 stage.addEventListener("pointerdown", e => { if (zoom <= 1) return; stage.classList.add("panning"); stage.setPointerCapture(e.pointerId); const s = [e.clientX, e.clientY], p0 = [...pan];
