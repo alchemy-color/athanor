@@ -30,12 +30,16 @@ report by Hanatos: very saturated colours no longer jump (worst step along a 95 
 
 ### Beta 2.1 at a glance
 
+<details><summary>Show the wavelength-sweep animation (beta 2 vs beta 2.1)</summary>
+
 ![Wavelength sweep: Athanor 2026 beta 2 (left) and beta 2.1 (right)](figures/wavelength_sweep_b2_vs_b21.gif)
 
 *The table one wavelength at a time, 380–780 nm (reflectance per cell over the table's chromaticity square, log scale).
 Left: beta 2, with a ragged rim and dark specks near the spectral locus. Right: beta 2.1, smooth up to the locus; outside
 it each cell carries the wavelength its ray from white reaches (the bright beam). Idea and first capture: Hanatos.
 Video: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b21.mp4).*
+
+</details>
 
 ## 1. Background
 
@@ -294,6 +298,8 @@ roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.
 
 ### 5.1 Atlas
 
+<details><summary>Show the atlas sheets</summary>
+
 Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
 [src/atlas.py](src/atlas.py). Click a sheet to open it.
@@ -329,6 +335,8 @@ sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta
 
 </details>
 
+</details>
+
 ### 5.2 What was tried for beta 2 and not kept
 
 <details><summary>Show the rejected variants</summary>
@@ -349,6 +357,8 @@ Each candidate was built in full and scored on everything above; the numbers are
 </details>
 
 ### 5.3 Image samples
+
+<details><summary>Show the image samples (24, three upsamplers side by side)</summary>
 
 Left to right: Hanatos 2026, Arctic 2026, Athanor 2026 beta 2.1 (every photograph renders identically with beta 2; only
 the synthetic chart, which reaches the locus, differs). 
@@ -424,6 +434,8 @@ gamut compression (strength 1), the setting Arctic is designed for.
 </details>
 
 These samples illustrate the measured differences; they are not a perceptual study.
+
+</details>
 
 ## 6. Limitations
 
