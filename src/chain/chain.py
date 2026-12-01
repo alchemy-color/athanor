@@ -2,7 +2,7 @@
 implied reflectance relit by the LED) or (true spectra) -> film (profile sensitivities, curves, DIR 1.0) -> negative
 spectral transmittance -> scanned with the LED backlight by the A7M4 -> camera-raw density vs the measured scan.
 usage: chain.py <film profile> <patches.npz> <frame> [methods...]"""
-import sys, json, re, numpy as np, colour, warnings
+import os, sys, json, re, numpy as np, colour, warnings
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.environ.get("SPEKTRA_PROJECT", ".") + "/tools")
 import arctic_upsampling as AU
