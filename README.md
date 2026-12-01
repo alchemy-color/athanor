@@ -338,6 +338,15 @@ the film model's own error (0.072 D): this test agrees with the spectral ranking
 through the camera's wider bands the model's tone scale comes out steeper, hence the larger film-model error.
 Script: `src/chain/chain.py`.
 
+**Where the film model's error comes from (basic readings, one frame).** The i1Pro readings of the Gold 200 negative
+(section 4) also test the film model directly, with no camera involved. The datasheet model, at the exposure that fits
+the greys, matches the measured spectral density within 0.077 D rms over 420–700 nm (0.067 D in shape alone). The
+greys agree closely. On saturated colours the model is more saturated than the film: its dye peaks are higher and its
+minima fall to zero where the real film keeps 0.1–0.2 D. That is the film model's error in the table above; it affects
+all three upsamplers alike.
+
+![Gold 200: measured vs datasheet model](figures/gold200_measured_vs_datasheet.png)
+
 **Robustness checks** (added after external review).
 
 *Narrow-band illuminants.* The spectral metric was repeated under four CIE illuminants with structured spectra:
