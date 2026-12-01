@@ -261,6 +261,15 @@ This approach has three practical advantages:
 - The camera's bands are wider and overlap more than Status M's, so the test is stricter on dye shape away from the
   peaks. That is where upsampler differences show up.
 
+**First spectrophotometer check of the scan (basic readings, 2026-12-01).** The light transmitted through one Gold 200
+negative (the SG frame at its metered exposure, 24 ColorChecker Classic patches) was read with the i1Pro 3 in emission
+mode, hand-held on the projected image. Each spectrum, weighted by the A7 IV sensitivities, predicts that patch's density
+in the camera-raw scan to 0.016 / 0.015 / 0.013 D rms (R / G / B, after one offset per channel of +0.01 / −0.01 / −0.03 D),
+with unit slope. Within this test the camera reads the negative as the spectrophotometer does. These are preliminary
+readings of one frame, and they cover only the spectra of film dyes, not colour in general.
+
+![i1Pro spectra and A7 IV check](figures/a7iv_vs_i1pro_gold200.png)
+
 Every upsampler goes through the same scan model, so the comparison between tables is fair. The absolute error
 (0.07–0.11 D) includes both this scan model and the film model.
 
