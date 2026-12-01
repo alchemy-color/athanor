@@ -15,6 +15,11 @@ from fitting: spectral sets used for fitting are scored held out, and the author
 Gold 200, Portra 400, UltraMax 400, CineStill 50D / 400D / 800T, Ektachrome E100) enter no fit at all; they check that
 the inferred spectra expose real film the way the real objects did.
 
+**Use it now.** Athanor is available in [Negs](https://getnegs.com), a film-development app built on spektrafilm:
+in the browser at [getnegs.com/try](https://getnegs.com/try/) (nothing to install) and as a desktop app for macOS,
+Windows and Linux ([releases](https://github.com/noahhaasis/negs/releases)). In spektrafilm itself, copy the table
+files into its spectral-upsampling folder ([section 8](#8-reproduction)).
+
 > ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1
 > [![Three-way comparator](figures/samples/various_greens_sky.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
