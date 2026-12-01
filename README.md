@@ -246,6 +246,27 @@ readings of one frame, and they cover only the spectra of film dyes, not colour 
 
 ![i1Pro spectra and A7 IV check](figures/a7iv_vs_i1pro_gold200.png)
 
+**Why a camera and not a densitometer?** A densitometer reads a negative through three bands; so does the A7 IV, whose
+Bayer filters are three spectral bands with known sensitivities. Three points make it a valid density instrument here:
+
+- **No demosaicing.** Each raw file is read linearly at half resolution: one value per colour from each 2 × 2 Bayer block,
+  nothing interpolated and no white balance. A patch value is the median of thousands of such pixels.
+- **It agrees with a spectrophotometer.** The i1Pro spectra predict the camera's densities to 0.013–0.016 D with unit
+  slope (figure above), within the repeatability of a good densitometer.
+- **The result does not depend on the camera's bands or the light.** The negatives were also read with an iPad screen
+  as backlight, one primary at a time (red, green, blue, each measured with the i1Pro): narrow bands, close to what a
+  Status densitometer reads. The upsampler ranking is the same with LED or iPad backlight. Read this way, a Portra 400
+  negative also checks the film model with no camera bands involved: the datasheet model matches the red and green records
+  within 0.042 D and the blue record within 0.096 D (96 inner SG patches; the blue, yellow-dye record is the weakest, as
+  on Gold 200).
+
+Limits: three bands per light, not a spectrum; flare on very dense negatives has not been tested; the spectrophotometer
+check covers one frame of one film. The exposure set in camera is known for every frame and is stored in the raw file names.
+
+![iPad primaries and backlight check](figures/backlight_check.png)
+
+![Portra 400 read with iPad primaries vs the datasheet model](figures/portra_ipad_rgb_vs_datasheet.png)
+
 Every upsampler goes through the same scan model, so the comparison between tables is fair. The absolute error
 (0.07–0.11 D) includes both this scan model and the film model.
 

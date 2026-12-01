@@ -27,6 +27,8 @@ R = np.array([np.interp(W, wl, r) for r in R]); R = R / 100 if R.max() > 2 else 
 _, lw, led = cg(P + "analysis/illuminants/Yujiled_D50.cgats.txt"); led = led[0]
 LED = np.interp(W, lw, led); LED[W > lw[-1]] = led[-1] * np.exp(-(W[W > lw[-1]] - lw[-1]) / 25.0)   # tail beyond 730 nm decays
 SCAN_LIGHT = LED.copy()   # the scan backlight is always the Yujiled
+if os.environ.get("SCAN_SPD"):   # 2026-12-01: another measured scan backlight (CGATS emission, e.g. an iPad screen)
+    _, _sw, _ss = cg(os.environ["SCAN_SPD"]); SCAN_LIGHT = np.interp(W, _sw, _ss[0]); SCAN_LIGHT = SCAN_LIGHT / SCAN_LIGHT.max() * LED.max()
 if os.environ.get("SCENE_SPD"):   # 2026-11-29: a measured scene light (CGATS emission file, e.g. the user's GE 2580 K bulb)
     _, _w, _s = cg(os.environ["SCENE_SPD"]); LED = np.interp(np.arange(380, 781, 5.0), _w, _s[0]); LED = LED / LED.max() * led.max()
 elif os.environ.get("SCENE_ILL"):   # charts lit by a CIE illuminant (Gold 200 daylight series: noon sun + clear sky = D55)
