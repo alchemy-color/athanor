@@ -44,7 +44,7 @@ the film model's own error there.
 
 **Versions.** Beta 2 removed beta 1's step at 730 nm, most of its colour error along the spectral locus and part of its
 roughness. Beta 2.1 (current) rebuilt the outer rim after a report by Hanatos, so very saturated colours no longer jump;
-nothing inside 90 % saturation changed, so photographs render as with beta 2.
+nothing inside 90 % saturation changed, so photographs render as with beta 2. Details: [CHANGELOG.md](CHANGELOG.md).
 
 ### Beta 2.1 at a glance
 
@@ -61,9 +61,8 @@ Video: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b
 
 ## 1. Background
 
-A trichromatic colour corresponds to infinitely many spectra (metamers). A film's three layers have spectral
-sensitivities that differ from the CIE observer, so the spectrum chosen for a colour changes the simulated exposure.
-spektrafilm ships the Hanatos method and, on its experimental branch, the Arctic 2026 reflectance table (192 × 192
+A film's three layers have spectral sensitivities that differ from the CIE observer, so the spectrum chosen for a colour
+changes the simulated exposure. spektrafilm ships the Hanatos method and, on its experimental branch, the Arctic 2026 reflectance table (192 × 192
 chromaticity cells × 81 bands, scene illuminant D65). Athanor uses Arctic's file format. In earlier work on this project,
 media built from manufacturer datasheets rendered with a magenta cast under Hanatos 2025 without per-film adaptation.
 Arctic's table holds spectra only inside the spectral locus (cells outside it, 34 % of its grid, are empty by design,
@@ -102,7 +101,7 @@ Film data: Kodak Portra 400, Gold 200, UltraMax 400, CineStill 50D / 400D / 800T
 Ektachrome E100 were shot against the charts in exposure brackets (the in-camera EV is in each raw file's name), and
 digitised as camera raw with a Sony A7 IV (spectral sensitivities from Wētā Digital's PhysLight). One Gold 200 roll was
 shot in direct sun, modelled as D55. Patch values extracted from the scans
-are in `data/film_patches/` (no images). The author's UltraMax 400 datasheet build, used for the image samples, is in
+are in `data/film_patches/` (no images); spectrophotometer and iPad-backlight readings of negatives in `data/film_spectra/`. The author's UltraMax 400 datasheet build, used for the image samples, is in
 `data/media/`.
 
 **Light sources.** Both lamps were measured by the author on 2024-02-27 (spectra in `data/illuminants/`; reports from
@@ -222,53 +221,33 @@ density in the scanned negative, once with the measured spectra and once with ea
 fitted on the chart's greys (the six ColorChecker Classic greys on the SG). Reported: the rms density difference between
 the two paths, which isolates the upsampler from the film model, and the film model's own error against the real scan.
 
-**Why a camera scan, not Status M densitometry.** A simulated negative has a full transmittance spectrum, so any
-instrument with a known spectral response can read it; Status M is only one such reading. The negatives were digitised as camera raw with a Sony A7 IV, backlit by a Yujiled D50 LED. Both spectra are known:
-PhysLight's sensitivities for the camera, and the author's own measurement of the LED. So the chain reads each simulated
-negative exactly as the scan did: transmittance × LED × A7 IV sensitivities, as density over the film base. It compares
-the result with the real camera-raw density, patch by patch. No conversion to Status M is needed, and none is
-approximated.
+**Reading the negatives: a camera, not a densitometer.** A simulated negative has a full transmittance spectrum, so any
+instrument with a known spectral response can read it; Status M is only one such reading. The negatives were digitised
+as camera raw with a Sony A7 IV, backlit by a Yujiled D50 LED, both with known spectra (PhysLight's sensitivities; the
+author's measurement of the LED). The chain reads each simulated negative exactly as the scan did (transmittance × LED ×
+A7 IV sensitivities, as density over the film base) and compares it with the real camera-raw density, patch by patch;
+no conversion to Status M is needed. A Bayer sensor is itself a three-band instrument, like a densitometer, and here:
 
-This approach has three practical advantages:
-- One raw frame measures every patch of a chart at once (140 on the SG, more on the HR-1), across six film stocks. A
-  spot densitometer could not do that at this scale.
-- The LED is broadband and smooth (CIE Ra 98, TM-30 Rf 96). Unlike a narrow-band scanning light, it doesn't let small
-  spectral errors in the dyes swing the reading.
-- The camera's bands are wider and overlap more than Status M's, so the test is stricter on dye shape away from the
-  peaks. That is where upsampler differences show up.
+- **Nothing is interpolated.** Each raw file is read linearly at half resolution: one value per colour from each 2 × 2
+  Bayer block, no demosaicing and no white balance. A patch value is the median of thousands of such pixels.
+- **One frame measures a whole chart** (140 patches on the SG, more on the HR-1), across seven film stocks, which a spot
+  densitometer could not do at this scale. The camera's bands are wider than Status M's, so the test is stricter on dye
+  shape away from the peaks, where upsamplers differ.
+- **It agrees with a spectrophotometer (basic readings).** The light through one Gold 200 negative (SG frame at its
+  metered exposure, 24 ColorChecker Classic patches) was read with the i1Pro 3 in emission mode, hand-held on the
+  projected image. Weighted by the A7 IV sensitivities, the spectra predict the camera-raw densities to
+  0.016 / 0.015 / 0.013 D rms (R / G / B, after one offset per channel of +0.01 / −0.01 / −0.03 D), with unit slope:
+  within the repeatability of a good densitometer.
+- **The result does not depend on the camera's bands or the light.** Negatives were also read with an iPad screen as
+  backlight, one primary at a time (red, green, blue, each measured with the i1Pro): narrow bands, close to what a Status
+  densitometer reads. The upsampler ranking is the same with LED or iPad backlight.
 
-**First spectrophotometer check of the scan (basic readings, 2026-12-01).** The light transmitted through one Gold 200
-negative (the SG frame at its metered exposure, 24 ColorChecker Classic patches) was read with the i1Pro 3 in emission
-mode, hand-held on the projected image. Each spectrum, weighted by the A7 IV sensitivities, predicts that patch's density
-in the camera-raw scan to 0.016 / 0.015 / 0.013 D rms (R / G / B, after one offset per channel of +0.01 / −0.01 / −0.03 D),
-with unit slope. Within this test the camera reads the negative as the spectrophotometer does. These are preliminary
-readings of one frame, and they cover only the spectra of film dyes, not colour in general.
+Limits: three bands per light, not a spectrum; flare on very dense negatives has not been tested; the spectrophotometer
+check covers one frame of one film. The readings are in `data/film_spectra/`.
 
 ![i1Pro spectra and A7 IV check](figures/a7iv_vs_i1pro_gold200.png)
 
-**Why a camera and not a densitometer?** A densitometer reads a negative through three bands; so does the A7 IV, whose
-Bayer filters are three spectral bands with known sensitivities. Three points make it a valid density instrument here:
-
-- **No demosaicing.** Each raw file is read linearly at half resolution: one value per colour from each 2 × 2 Bayer block,
-  nothing interpolated and no white balance. A patch value is the median of thousands of such pixels.
-- **It agrees with a spectrophotometer.** The i1Pro spectra predict the camera's densities to 0.013–0.016 D with unit
-  slope (figure above), within the repeatability of a good densitometer.
-- **The result does not depend on the camera's bands or the light.** The negatives were also read with an iPad screen
-  as backlight, one primary at a time (red, green, blue, each measured with the i1Pro): narrow bands, close to what a
-  Status densitometer reads. The upsampler ranking is the same with LED or iPad backlight. Read this way, a Portra 400
-  negative also checks the film model with no camera bands involved: the datasheet model matches the red and green records
-  within 0.042 D and the blue record within 0.096 D (96 inner SG patches; the blue, yellow-dye record is the weakest, as
-  on Gold 200).
-
-Limits: three bands per light, not a spectrum; flare on very dense negatives has not been tested; the spectrophotometer
-check covers one frame of one film. The exposure set in camera is known for every frame and is stored in the raw file names.
-
 ![iPad primaries and backlight check](figures/backlight_check.png)
-
-![Portra 400 read with iPad primaries vs the datasheet model](figures/portra_ipad_rgb_vs_datasheet.png)
-
-Every upsampler goes through the same scan model, so the comparison between tables is fair. The absolute error
-(0.07–0.11 D) includes both this scan model and the film model.
 
 **Wavelength sweep (new for beta 2.1).** Spectral colours from 400 to 700 nm in 0.25 nm steps, at a fixed fraction s
 of the way from white to the locus, are looked up as spektrafilm does (cubic, 4 × 4 cells) and turned into Portra 400
@@ -332,6 +311,26 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 ᵃ held out of training. ᵇ 10-fold cross-validation over the chart patches.
 
+**Under narrow-band light** (added after external review). The spectral metric was repeated under four CIE illuminants with structured spectra:
+LED-B4 (phosphor-converted white LED), LED-V2 (violet-pumped LED), FL11 (tri-band fluorescent, narrow emission lines)
+and LED-RGB1 (three narrow-band emitters). Upsamplers are unchanged (tables are still indexed under D65); only the
+light that exposes the film differs, which isolates metameric failure of the reconstructed spectra.
+Error in stops, LED-B4 / LED-V2 / FL11 / LED-RGB1:
+
+| Spectra | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 |
+|---|---|---|---|
+| ISSA skin, held-out subjects | 0.247 / 0.141 / 0.162 / 0.274 | 0.045 / 0.071 / 0.036 / 0.052 | 0.015 / 0.025 / 0.023 / 0.015 |
+| NIST skin ᵃ | 0.246 / 0.137 / 0.153 / 0.276 | 0.035 / 0.048 / 0.034 / 0.040 | 0.015 / 0.018 / 0.023 / 0.017 |
+| Munsell (UEF) | 0.283 / 0.285 / 0.231 / 0.304 | 0.081 / 0.110 / 0.086 / 0.088 | 0.085 / 0.126 / 0.087 / 0.103 |
+| Natural objects (UEF) | 0.293 / 0.404 / 0.343 / 0.281 | 0.106 / 0.209 / 0.132 / 0.100 | 0.080 / 0.218 / 0.138 / 0.078 |
+| Natural objects (Morimoto) ᵃ | 0.325 / 0.388 / 0.321 / 0.306 | 0.158 / 0.218 / 0.172 / 0.166 | 0.115 / 0.165 / 0.116 / 0.125 |
+| ColorChecker SG colours ᵃ | 0.332 / 0.397 / 0.300 / 0.375 | 0.187 / 0.223 / 0.197 / 0.155 | 0.100 / 0.122 / 0.106 / 0.122 |
+
+ᵃ in Athanor's training (in-sample here; held-out figures under D65 are in the table above).
+The ranking under D65 and tungsten holds under these lights. Errors do not grow systematically with spectral
+structure: narrow-band light weights a few wavelengths, where reconstruction errors may be smaller or larger than their
+broadband average. LED-V2 (strong violet emission) is the hardest case for all three tables.
+
 **Film frames.** One frame per film, light and chart, all at +1 EV (the in-camera exposure is known for every frame), so
 that every film is compared at the same exposure and away from the toe of its curve. Rms density, upsampler vs
 measured-spectra path; the last column is the film model's own error (measured-spectra path vs the scan):
@@ -354,13 +353,14 @@ measured-spectra path; the last column is the film model's own error (measured-s
 | CineStill 800T, GE tungsten, HR-1 (16) ᶜ | 0.090 | 0.097 | **0.088** | 0.074 |
 | CineStill 800T, GE tungsten, CMP (12) | 0.072 | **0.065** | 0.066 | 0.076 |
 | CineStill 800T, LED, CMP (26) | 0.033 | **0.025** | **0.025** | 0.068 |
-| Ektachrome E100 (slide), LED, SG (255) ᵈ | 0.077 | 0.072 | **0.066** | 0.187 |
+| Ektachrome E100 (slide), LED, SG (255) ᵉ | 0.077 | 0.072 | **0.066** | 0.187 |
 | **Mean, 17 negative frames** | 0.044 | 0.039 | **0.037** | 0.072 |
 
-Athanor is lowest or tied on 16 of 18 frames. The differences between tables (0.002–0.007 D on average) are far below
+Every upsampler goes through the same scan model, so the comparison between tables is fair; the film-model column
+(mean 0.072 D, range 0.04–0.19 D) holds the scan model and the film model together. Athanor is lowest or tied on 16 of 18 frames. The differences between tables (0.002–0.007 D on average) are far below
 the film model's own error (0.072 D): this test agrees with the spectral ranking, but cannot rank the tables on its own.
 ᶜ HR-1 frames use a chart that is in Athanor's training; the CMP chart is in no table's training.
-ᵈ A dark roll; 255 is the correctly exposed end of its bracket. Its greys follow the E100 datasheet curve within 0.05 D;
+ᵉ A dark roll; 255 is the correctly exposed end of its bracket. Its greys follow the E100 datasheet curve within 0.05 D;
 through the camera's wider bands the model's tone scale comes out steeper, hence the larger film-model error.
 Script: `src/chain/chain.py`.
 
@@ -376,27 +376,13 @@ so the saturation gap belongs to the film model, not to the readings.
 
 ![Gold 200: measured vs datasheet model](figures/gold200_measured_vs_datasheet.png)
 
-**Robustness checks** (added after external review).
+Read with the iPad primaries, a Portra 400 negative (SG, 0 EV) checks the film model again without the camera's own bands:
+the datasheet model matches the red and green records within 0.042 D and the blue record within 0.096 D (96 inner
+patches). The blue, yellow-dye record is the weakest part of the model, as on Gold 200.
 
-*Narrow-band illuminants.* The spectral metric was repeated under four CIE illuminants with structured spectra:
-LED-B4 (phosphor-converted white LED), LED-V2 (violet-pumped LED), FL11 (tri-band fluorescent, narrow emission lines)
-and LED-RGB1 (three narrow-band emitters). Upsamplers are unchanged (tables are still indexed under D65); only the
-light that exposes the film differs, which isolates metameric failure of the reconstructed spectra.
-Error in stops, LED-B4 / LED-V2 / FL11 / LED-RGB1:
+![Portra 400 read with iPad primaries vs the datasheet model](figures/portra_ipad_rgb_vs_datasheet.png)
 
-| Spectra | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 |
-|---|---|---|---|
-| ISSA skin, held-out subjects | 0.247 / 0.141 / 0.162 / 0.274 | 0.045 / 0.071 / 0.036 / 0.052 | 0.015 / 0.025 / 0.023 / 0.015 |
-| NIST skin ᵃ | 0.246 / 0.137 / 0.153 / 0.276 | 0.035 / 0.048 / 0.034 / 0.040 | 0.015 / 0.018 / 0.023 / 0.017 |
-| Munsell (UEF) | 0.283 / 0.285 / 0.231 / 0.304 | 0.081 / 0.110 / 0.086 / 0.088 | 0.085 / 0.126 / 0.087 / 0.103 |
-| Natural objects (UEF) | 0.293 / 0.404 / 0.343 / 0.281 | 0.106 / 0.209 / 0.132 / 0.100 | 0.080 / 0.218 / 0.138 / 0.078 |
-| Natural objects (Morimoto) ᵃ | 0.325 / 0.388 / 0.321 / 0.306 | 0.158 / 0.218 / 0.172 / 0.166 | 0.115 / 0.165 / 0.116 / 0.125 |
-| ColorChecker SG colours ᵃ | 0.332 / 0.397 / 0.300 / 0.375 | 0.187 / 0.223 / 0.197 / 0.155 | 0.100 / 0.122 / 0.106 / 0.122 |
-
-ᵃ in Athanor's training (in-sample here; held-out figures under D65 are in the table above).
-The ranking under D65 and tungsten holds under these lights. Errors do not grow systematically with spectral
-structure: narrow-band light weights a few wavelengths, where reconstruction errors may be smaller or larger than their
-broadband average. LED-V2 (strong violet emission) is the hardest case for all three tables.
+**Robustness of the frame test** (added after external review).
 
 *Cross-validated camera matrix.* In the frame test the simulated footage uses a 3 × 3 camera matrix. It was fitted on
 the spectra of the chart being evaluated; it is now also fitted on the other chart (SG ↔ HR-1, same camera, light and
@@ -418,12 +404,12 @@ not physical relighting of the scene; the spectral metric relights physically. C
 reading and does not characterise the dye spectra completely; the A7 IV sensitivities have so far been checked on one
 negative only (section 4).
 
+### 5.1 Atlas
+
 **Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 2 6.1 (beta 1 6.3), Arctic 2026 10.2 mstop. Purple
 roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.
 
 ![Roughness](figures/roughness.png)
-
-### 5.1 Atlas
 
 Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
@@ -584,7 +570,8 @@ These samples illustrate the measured differences; they are not a perceptual stu
 
 - More natural-object spectra under licences compatible with share-alike use, or a licence for the UEF sets.
 - Natural-object and foliage spectra measured beyond 730 nm.
-- A film model close enough to real negatives that film frames can choose between tables.
+- A film model close enough to real negatives that film frames can choose between tables, checked with dependable
+  spectral readings of negatives (spectrophotometer on a fixed rig, or narrow-band backlights read by the camera).
 - An objective that weights film sensitivities directly, not only colour reproduction.
 - A self-contained configuration for the scripts.
 
