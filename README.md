@@ -4,6 +4,21 @@ Paulo Cunha Martins - Alchemy Color. 2026 beta 2.1.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
+Recovering a spectrum from an RGB value is an ill-posed problem: infinitely many spectra share the same RGB
+(metamers), and the RGB alone cannot say which one the scene contained. An upsampler therefore does not reconstruct the
+spectrum; it infers the most plausible one. Athanor makes that inference statistical. Its prior is the set of real
+reflectance spectra it was built from: the author's spectrophotometer readings of the Superchroma HR-1 and ColorChecker
+SG charts, measured skin and natural objects, and the ACES and CIE training spectra. For each chromaticity the table
+holds the spectrum that this prior makes most likely. Where film sees colours differently from the eye, that choice
+decides the simulated exposure.
+
+The author's charts photographed on film (Kodak Gold 200, Portra 400, UltraMax 400, CineStill 50D / 400D / 800T and
+Ektachrome E100, digitised with a Sony A7 IV) are not training data: no film response enters the fit. They are validation,
+checking that the prior's guesses expose film the way the real objects did. Two of those charts (HR-1, SG) are also in
+the prior, so their frames test the film path, not unseen colours; the CMP chart is in no table's training. Where a
+spectral set was used for fitting, the scores given for it are held-out estimates. Keeping fitting and testing apart is
+what keeps the comparison honest.
+
 > ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1
 > [![Three-way comparator](figures/samples/various_greens_sky.jpg)](https://alchemy-color.github.io/athanor/compare.html)
 >
@@ -17,8 +32,7 @@ Paulo Cunha Martins - Alchemy Color. 2026 beta 2.1.
 
 Athanor 2026 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
 with the spectral film simulation [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato. It is
-built from spectrophotometer measurements of colour charts, public natural-object and skin reflectance sets, and
-standard training spectra. We evaluate it by how closely the reconstructed spectra reproduce the film-layer exposures
+built from the prior described above. We evaluate it by how closely the reconstructed spectra reproduce the film-layer exposures
 of the measured spectra, for five film stocks under daylight and tungsten light, against chart negatives shot on film,
 and with a set of character checks (sky, foliage, green–yellow separation, crimson reds, skin) that a candidate must pass.
 Compared with Hanatos 2026 and Arctic 2026 (beta 04), Athanor has lower error on skin and on ColorChecker SG colours,
