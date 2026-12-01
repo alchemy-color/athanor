@@ -59,6 +59,23 @@ Video: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b
 
 </details>
 
+## Contents
+
+- [1. Background](#1-background)
+- [2. Data](#2-data)
+- [3. Method](#3-method)
+  - [3.1 Chromaticities outside the spectral locus](#31-chromaticities-outside-the-spectral-locus)
+- [4. Evaluation](#4-evaluation)
+- [5. Results](#5-results)
+  - [5.1 Atlas](#51-atlas)
+  - [5.2 What was tried for beta 2 and not kept](#52-what-was-tried-for-beta-2-and-not-kept)
+  - [5.3 Image samples](#53-image-samples)
+- [6. Limitations](#6-limitations)
+- [7. Future work](#7-future-work)
+- [8. Reproduction](#8-reproduction)
+- [9. References](#9-references)
+- [Credits and licence](#credits-and-licence)
+
 ## 1. Background
 
 A film's three layers have spectral sensitivities that differ from the CIE observer, so the spectrum chosen for a colour
