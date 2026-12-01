@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Athanor comparison</title>
 <style>
+  .sub a { color: var(--accent); text-decoration: none; } .sub a:hover { text-decoration: underline; }
   :root { --bg: #fcfcfb; --ink: #1f1f1e; --muted: #6b6a64; --line: #e4e3de; --chip: #f1f0ec; --accent: #2a78d6; --magnet: #ef8a1f; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --ink: #f0efec; --muted: #a9a89f; --line: #34332f; --chip: #262624; --accent: #3987e5; --magnet: #f59a35; } }
   * { box-sizing: border-box; }
@@ -88,6 +89,7 @@
 <body>
 <main>
   <h1>Athanor 2026 beta 2.1, Hanatos 2026, Arctic 2026</h1>
+  <p class="sub"><a href="https://github.com/alchemy-color/athanor">← Back to the Athanor repository</a> (method, data, results and downloads)</p>
   <p class="sub">Drag a divider, or a section between them, to compare; double-click to reset. “How to use” explains locking, attaching and zoom.</p>
   <div class="picker" id="picker" role="group" aria-label="Sample"></div>
   <div class="stage" id="stage" aria-label="Three-way comparison">
