@@ -50,6 +50,7 @@ S = np.nan_to_num(10 ** np.asarray(d.log_sensitivity, float), nan=0.0); CD = np.
 dirp = DirCouplersParams(); dirp.amount = float(os.environ.get("DIR", "1.0"));   dirp.diffusion_size_um = 0.0   # DIR env: interlayer sweep (2026-11-25)
 if p.is_negative:
     dirp.gamma_samelayer_rgb = (0.336, 0.319, 0.273); dirp.gamma_interlayer_r_to_gb = (0.353, 0.302); dirp.gamma_interlayer_g_to_rb = (0.154, 0.353); dirp.gamma_interlayer_b_to_rg = (0.168, 0.226)
+if not p.is_negative and not os.environ.get("DIR"): dirp.amount = 0.0   # 2026-12-01: reversal / print films: no DIR-coupler model (it scrambles positives)
 gp = GrainParams(); base_scan = (10 ** -BD * SCAN_LIGHT) @ SSF
 def scan(refl, e):
     raw = (refl * LED) @ S; raw = raw / raw[grey] * 0.184          # grey patch = 18 % grey exposure at e = 0

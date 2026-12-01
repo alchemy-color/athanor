@@ -356,12 +356,16 @@ last column is the film model's own error (measured-spectra path vs the scan):
 | CineStill 800T, GE tungsten, HR-1 (16) ᶜ | 0.090 | 0.097 | **0.088** | 0.074 |
 | CineStill 800T, GE tungsten, CMP (12) | 0.072 | **0.065** | 0.066 | 0.076 |
 | CineStill 800T, LED, CMP (26) | 0.033 | **0.025** | **0.025** | 0.068 |
-| **Mean (17 frames)** | 0.044 | 0.039 | **0.037** | 0.072 |
+| Ektachrome E100 (slide), LED, SG (255) ᵈ | 0.077 | 0.072 | **0.066** | 0.187 |
+| **Mean, 17 negative frames** | 0.044 | 0.039 | **0.037** | 0.072 |
 
-Athanor is lowest or tied on 15 of 17 frames. The differences between tables (0.002–0.007 D on average) remain far
+Athanor is lowest or tied on 16 of 18 frames. The differences between tables (0.002–0.007 D on average) remain far
 below the film model's own error (0.072 D), so this test confirms the ranking of the spectral metric but cannot measure
 the upsamplers' accuracy on its own. CMP frames use a chart in no table's training; the HR-1 (ᶜ) is in Athanor's. The
-UltraMax 400 HR-1 +1 EV frame did not register. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
+UltraMax 400 HR-1 +1 EV frame did not register.
+ᵈ The roll is dark overall; 255 is the correctly exposed end of its bracket. Its six greys follow the E100 datasheet
+curve within 0.05 D (Status A); read through the camera's wider bands the model's tone scale comes out steeper, hence
+the larger film-model error. The DIR-coupler model is off for reversal films in `chain.py`. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
 greys (HR-1, CMP). Script: `src/chain/chain.py` (`MATRIX_CHART`, `E_FIX` options).
 
 **Robustness checks (2026-11-30, beta 2.1).** Three checks were added after external review.
