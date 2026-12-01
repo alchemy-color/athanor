@@ -58,10 +58,11 @@ def scan(refl, e):
         k = 1.0 / ((refl[grey] * _r) @ S); raw = (refl * LED) @ S * k; raw = raw / raw[grey, 1] * 0.184   # green grey = 18 %
     lr = np.log10(np.maximum(raw, 1e-10)) + e
     dc = develop(lr[None], 1.0, np.asarray(d.log_exposure, float), np.asarray(d.density_curves, float), np.asarray(d.density_curves_layers, float) if d.density_curves_layers is not None else None, dirp, gp, p.info.type, bypass_grain=True)[0]
-    T = 10 ** -(dc @ CD.T + BD); return -np.log10(((T * SCAN_LIGHT) @ SSF) / base_scan)
+    T = 10 ** -(dc @ CD.T + BD); globals()['LAST_T'] = T; return -np.log10(((T * SCAN_LIGHT) @ SSF) / base_scan)
 def fit_e(refl):
     es = np.linspace(-2, 2, 161); err = [np.abs(scan(refl, e)[neutral] - Dm[neutral]).mean() for e in es]; return es[int(np.argmin(err))]
-e = fit_e(R); Dt = scan(R, e)
+e = float(os.environ['E_FIX']) if os.environ.get('E_FIX') else fit_e(R); Dt = scan(R, e)   # E_FIX: exposure given (log H offset)
+if os.environ.get('DUMP_T'): np.savez(os.environ['DUMP_T'], T=LAST_T, BD=BD, ids=ids, W=W, Dt=Dt, Dm=Dm, e=e)   # 2026-11-30: simulated negative spectra (true-spectra path)
 def rep(lab_, Dp):
     r = Dp - Dm; return f"{lab_:22s} neutral rms {np.sqrt((r[neutral]**2).mean(0)).round(3).tolist()}  colour rms {np.sqrt((r[~neutral]**2).mean(0)).round(3).tolist()}  all {np.sqrt((r**2).mean()):.3f}"
 print(f"## {film} frame {frame}: exposure offset {e:+.2f} log (fitted on the neutrals); camera-raw density error (D) vs your scan, R/G/B")
@@ -80,7 +81,10 @@ if os.environ.get("MATRIX_CHART"):   # 2026-11-30: cross-validated matrix, fitte
 rgb = colour.XYZ_to_RGB(camraw @ M, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
 print(f"   (camera matrix fit dE-free check: grey rgb {np.round(rgb[grey], 3).tolist()})")
 for m in methods:
-    if m == "hanatos2025":
+    if m == "hanatos2026":   # 2026-11-30: the vkdt 2026 emission table, read with a D55 white like hanatos2025
+        tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); from spektrafilm.model.illuminants import standard_illuminant
+        Rh = apply_lut_cubic_2d(np.load(os.path.dirname(su.__file__).replace("utils", "data/luts/spectral_upsampling") + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), tc)[0] * b[0][:, None] / np.asarray(standard_illuminant("D55")[:], float)
+    elif m == "hanatos2025":
         tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); spec = apply_lut_cubic_2d(su.HANATOS2025_SPECTRA_LUT, tc)[0] * b[0][:, None]
         from spektrafilm.model.illuminants import standard_illuminant
         Rh = spec / np.asarray(standard_illuminant("D55")[:], float)

@@ -332,6 +332,37 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 On the UltraMax 400 SG frames, the measured-spectra path itself misses the real negative by 0.074–0.106 D, so against
 the scans every upsampler lands within ±0.002 D of the others: the film model, not the table, limits this test.
 
+**Film frames at +1 EV (2026-12-01).** The frames above were the best-registered of each bracket, at mixed exposures.
+The exposure set in camera is now known for every chart frame (bracket labels in the file names; checked against the
+negatives' densities), and the test was repeated on the +1 EV frame of each film, light and chart, so that every film is
+compared at the same exposure and away from the toe of the curve. Rms density, upsampler vs measured-spectra path; the
+last column is the film model's own error (measured-spectra path vs the scan):
+
+| Film, light, chart (frame) | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 | film model |
+|---|---|---|---|---|
+| Portra 400, GE tungsten, SG (11) | **0.059** | 0.062 | 0.061 | 0.126 |
+| Portra 400, LED, HR-1 (14) ᶜ | 0.029 | 0.029 | **0.028** | 0.073 |
+| Gold 200, LED, SG (1_08) | 0.024 | 0.016 | **0.015** | 0.044 |
+| Gold 200, LED, HR-1 (1_17) ᶜ | 0.038 | 0.036 | **0.031** | 0.066 |
+| Gold 200, daylight, SG (306 / 322) | 0.031 / 0.031 | 0.017 / 0.017 | **0.016 / 0.016** | 0.060 / 0.082 |
+| CineStill 400D, LED, SG (04) | 0.035 | 0.028 | **0.027** | 0.040 |
+| CineStill 400D, LED, HR-1 (09) ᶜ | 0.049 | 0.048 | **0.043** | 0.061 |
+| CineStill 400D, LED, CMP (14) | 0.049 | 0.036 | **0.035** | 0.049 |
+| CineStill 50D, LED, SG (16) | 0.041 | 0.047 | **0.039** | 0.181 |
+| CineStill 50D, LED, HR-1 (20) ᶜ | 0.036 | 0.034 | **0.030** | 0.063 |
+| CineStill 50D, LED, CMP (12) | 0.035 | 0.026 | **0.025** | 0.052 |
+| CineStill 800T, GE tungsten, SG (07) | 0.067 | **0.064** | **0.064** | 0.069 |
+| CineStill 800T, GE tungsten, HR-1 (16) ᶜ | 0.090 | 0.097 | **0.088** | 0.074 |
+| CineStill 800T, GE tungsten, CMP (12) | 0.072 | **0.065** | 0.066 | 0.076 |
+| CineStill 800T, LED, CMP (26) | 0.033 | **0.025** | **0.025** | 0.068 |
+| **Mean (16 frames)** | 0.045 | 0.040 | **0.038** | 0.074 |
+
+Athanor is lowest or tied on 14 of 16 frames. The differences between tables (0.002–0.007 D on average) remain far
+below the film model's own error (0.074 D), so this test confirms the ranking of the spectral metric but cannot measure
+the upsamplers' accuracy on its own. CMP frames use a chart in no table's training; the HR-1 (ᶜ) is in Athanor's. The
+UltraMax 400 +1 EV frames were not extracted. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
+greys (HR-1, CMP). Script: `src/chain/chain.py` (`MATRIX_CHART`, `E_FIX` options).
+
 **Robustness checks (2026-11-30, beta 2.1).** Three checks were added after external review.
 
 *Narrow-band illuminants.* The spectral metric was repeated under four CIE illuminants with structured spectra:
