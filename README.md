@@ -345,6 +345,7 @@ last column is the film model's own error (measured-spectra path vs the scan):
 | Gold 200, LED, SG (1_08) | 0.024 | 0.016 | **0.015** | 0.044 |
 | Gold 200, LED, HR-1 (1_17) ᶜ | 0.038 | 0.036 | **0.031** | 0.066 |
 | Gold 200, daylight, SG (306 / 322) | 0.031 / 0.031 | 0.017 / 0.017 | **0.016 / 0.016** | 0.060 / 0.082 |
+| UltraMax 400, LED, SG (1_06) | 0.028 | **0.022** | **0.022** | 0.044 |
 | CineStill 400D, LED, SG (04) | 0.035 | 0.028 | **0.027** | 0.040 |
 | CineStill 400D, LED, HR-1 (09) ᶜ | 0.049 | 0.048 | **0.043** | 0.061 |
 | CineStill 400D, LED, CMP (14) | 0.049 | 0.036 | **0.035** | 0.049 |
@@ -355,12 +356,12 @@ last column is the film model's own error (measured-spectra path vs the scan):
 | CineStill 800T, GE tungsten, HR-1 (16) ᶜ | 0.090 | 0.097 | **0.088** | 0.074 |
 | CineStill 800T, GE tungsten, CMP (12) | 0.072 | **0.065** | 0.066 | 0.076 |
 | CineStill 800T, LED, CMP (26) | 0.033 | **0.025** | **0.025** | 0.068 |
-| **Mean (16 frames)** | 0.045 | 0.040 | **0.038** | 0.074 |
+| **Mean (17 frames)** | 0.044 | 0.039 | **0.037** | 0.072 |
 
-Athanor is lowest or tied on 14 of 16 frames. The differences between tables (0.002–0.007 D on average) remain far
-below the film model's own error (0.074 D), so this test confirms the ranking of the spectral metric but cannot measure
+Athanor is lowest or tied on 15 of 17 frames. The differences between tables (0.002–0.007 D on average) remain far
+below the film model's own error (0.072 D), so this test confirms the ranking of the spectral metric but cannot measure
 the upsamplers' accuracy on its own. CMP frames use a chart in no table's training; the HR-1 (ᶜ) is in Athanor's. The
-UltraMax 400 +1 EV frames were not extracted. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
+UltraMax 400 HR-1 +1 EV frame did not register. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
 greys (HR-1, CMP). Script: `src/chain/chain.py` (`MATRIX_CHART`, `E_FIX` options).
 
 **Robustness checks (2026-11-30, beta 2.1).** Three checks were added after external review.
