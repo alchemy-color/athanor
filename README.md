@@ -4,20 +4,16 @@ Paulo Cunha Martins - Alchemy Color. 2026 beta 2.1.
 
 *An athanor is the alchemist's furnace, built to hold a steady, even heat over long periods for slow transformations. The name refers to the gradual, controlled conversion of measured spectra into a reflectance table.*
 
-Recovering a spectrum from an RGB value is an ill-posed problem: infinitely many spectra share the same RGB
-(metamers), and the RGB alone cannot say which one the scene contained. An upsampler therefore does not reconstruct the
-spectrum; it infers the most plausible one. Athanor makes that inference statistical. Its prior is the set of real
-reflectance spectra it was built from: the author's spectrophotometer readings of the Superchroma HR-1 and ColorChecker
-SG charts, measured skin and natural objects, and the ACES and CIE training spectra. For each chromaticity the table
-holds the spectrum that this prior makes most likely. Where film sees colours differently from the eye, that choice
-decides the simulated exposure.
+A camera or a grading pipeline gives a colour as three numbers, but film responds to the colour's full spectrum. Turning
+the three numbers back into a spectrum has no unique answer: infinitely many spectra share one RGB value (metamers). An
+upsampler therefore infers the most plausible spectrum, and that choice decides how the simulated film is exposed.
 
-The author's charts photographed on film (Kodak Gold 200, Portra 400, UltraMax 400, CineStill 50D / 400D / 800T and
-Ektachrome E100, digitised with a Sony A7 IV) are not training data: no film response enters the fit. They are validation,
-checking that the prior's guesses expose film the way the real objects did. Two of those charts (HR-1, SG) are also in
-the prior, so their frames test the film path, not unseen colours; the CMP chart is in no table's training. Where a
-spectral set was used for fitting, the scores given for it are held-out estimates. Keeping fitting and testing apart is
-what keeps the comparison honest.
+Athanor makes this inference statistical. Its prior is a set of real reflectance spectra: the author's spectrophotometer
+readings of the Superchroma HR-1 and ColorChecker SG charts, measured skin and natural objects, and the ACES and CIE
+training spectra. For each chromaticity the table holds the spectrum this prior makes most likely. Tests are kept apart
+from fitting: spectral sets used for fitting are scored held out, and the author's charts photographed on film (Kodak
+Gold 200, Portra 400, UltraMax 400, CineStill 50D / 400D / 800T, Ektachrome E100) enter no fit at all; they check that
+the inferred spectra expose real film the way the real objects did.
 
 > ### ▶ Interactive comparison: Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1
 > [![Three-way comparator](figures/samples/various_greens_sky.jpg)](https://alchemy-color.github.io/athanor/compare.html)
@@ -30,17 +26,20 @@ what keeps the comparison honest.
 
 ## Abstract
 
-Athanor 2026 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm) to each chromaticity, for use
-with the spectral film simulation [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato. It is
-built from the prior described above. We evaluate it by how closely the reconstructed spectra reproduce the film-layer exposures
-of the measured spectra, for five film stocks under daylight and tungsten light, against chart negatives shot on film,
-and with a set of character checks (sky, foliage, green–yellow separation, crimson reds, skin) that a candidate must pass.
-Compared with Hanatos 2026 and Arctic 2026 (beta 04), Athanor has lower error on skin and on ColorChecker SG colours,
-and higher error on the University of Eastern Finland (UEF) Munsell and natural-object sets. **Beta 2** keeps beta 1's
-rendering and fixes three of its faults: the step at 730 nm (the end of the spectrophotometer's range), the colour error
-along the spectral locus (mean |Δxy| 2.7·10⁻³ → 6.2·10⁻⁴), and part of the roughness (kinks −13 %, purple roughness −31 %). **Beta 2.1** rebuilds the rim after a wavelength-sweep
-report by Hanatos: very saturated colours no longer jump (worst step along a 95 %-saturated sweep 0.26 → 0.014 stops,
-98 % 2.1 → 0.012), and nothing inside 90 % saturation changes, so every image sample renders exactly as with beta 2.
+Athanor 2026 is a lookup table that assigns a reflectance spectrum (380–780 nm, 5 nm steps) to every chromaticity, for
+the spectral film simulation [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato. We compare it
+with Hanatos 2026 and Arctic 2026 (beta 04) in three ways: how closely the inferred spectra expose five film stocks the
+way measured spectra do (in stops); how well a full simulation predicts real chart negatives (in density); and a set of
+character checks (sky, foliage, green–yellow separation, crimson, skin).
+
+**Main results.** Athanor has the lowest error on skin (held-out 0.021 stops, against 0.063 for Arctic and 0.146 for
+Hanatos) and on ColorChecker SG colours, and a higher error than Arctic on the University of Eastern Finland (UEF) Munsell
+and natural-object sets. On real negatives it is lowest or tied on 16 of 18 frames, although all three tables lie within
+the film model's own error there.
+
+**Versions.** Beta 2 removed beta 1's step at 730 nm, most of its colour error along the spectral locus and part of its
+roughness. Beta 2.1 (current) rebuilt the outer rim after a report by Hanatos, so very saturated colours no longer jump;
+nothing inside 90 % saturation changed, so photographs render as with beta 2.
 
 ### Beta 2.1 at a glance
 
@@ -57,8 +56,6 @@ Video: [figures/wavelength_sweep_b2_vs_b21.mp4](figures/wavelength_sweep_b2_vs_b
 
 ## 1. Background
 
-<details><summary>Show the background</summary>
-
 A trichromatic colour corresponds to infinitely many spectra (metamers). A film's three layers have spectral
 sensitivities that differ from the CIE observer, so the spectrum chosen for a colour changes the simulated exposure.
 spektrafilm ships the Hanatos method and, on its experimental branch, the Arctic 2026 reflectance table (192 × 192
@@ -74,11 +71,7 @@ Terms used below:
 - **Datasheet build** means a film profile built by this project from the manufacturer's published datasheet (curves
   extracted from the PDF), as opposed to the profiles bundled with spektrafilm.
 
-</details>
-
 ## 2. Data
-
-<details><summary>Show the data sets and light sources</summary>
 
 All charts were measured by the author with an X-Rite i1Pro 3 in M0 mode, which reads 380–730 nm. How the missing
 735–780 nm is filled is described in section 3 (beta 1 extended the last reading flat; beta 2 does not).
@@ -100,9 +93,10 @@ an order of magnitude below the upsampler errors reported in section 5 (`src/int
 | International Skin Spectra Archive (ISSA) | 2,000 of 12,215 records from 80 % of subjects | training; the other 20 % of subjects are a test set | CC BY 4.0 |
 | UEF Munsell matt; UEF natural colours | 1,269; 219 | test only (UEF grants no licence for commercial use) | UEF terms |
 
-Film data: Kodak Portra 400, Gold 200, UltraMax 400 and CineStill 50D / 400D / 800T (Vision3 50D / 250D / 500T) were shot
-against the charts and the negatives digitised as camera raw with a Sony A7 IV (spectral sensitivities from Wētā
-Digital's PhysLight). One Gold 200 roll was shot in direct sun, modelled as D55. Patch values extracted from the scans
+Film data: Kodak Portra 400, Gold 200, UltraMax 400, CineStill 50D / 400D / 800T (Vision3 50D / 250D / 500T) and
+Ektachrome E100 were shot against the charts in exposure brackets (the in-camera EV is in each raw file's name), and
+digitised as camera raw with a Sony A7 IV (spectral sensitivities from Wētā Digital's PhysLight). One Gold 200 roll was
+shot in direct sun, modelled as D55. Patch values extracted from the scans
 are in `data/film_patches/` (no images). The author's UltraMax 400 datasheet build, used for the image samples, is in
 `data/media/`.
 
@@ -123,11 +117,7 @@ regions matter, the measured spectra are used in the simulations rather than CIE
 
 ![Training coverage](figures/gamut_coverage.png)
 
-</details>
-
 ## 3. Method
-
-<details><summary>Show the method, step by step</summary>
 
 1. **Training spectra** are the sets marked "training" above, each normalised to X+Y+Z = 1 under D65.
 2. **Tails beyond the i1Pro range (new in beta 2).** The i1Pro stops at 730 nm and ISSA records stop at 700 or 740 nm.
@@ -165,32 +155,21 @@ regions matter, the measured spectra are used in the simulations rather than CIE
    band; a cell this cannot fix gets the additive projection with a floor (no band below 30 % of its value). Single
    faint cells left within the rim (d < 0.97) are raised to their 3 × 3 neighbourhood median and corrected the same way.
    Code: [src/rim3.py](src/rim3.py), [src/expfix.py](src/expfix.py).
-   *Why it changed:* beta 2 fitted a sigmoid-polynomial spectrum (Jakob & Hanika 2019, own implementation,
-   [src/rim.py](src/rim.py)) per cell. Hanatos stepped through the table one wavelength at a time and found ragged rims:
-   744 of about 3,700 rim cells had failed the fit and kept their raw spectra, the fit had nearly no penalty left near
-   the locus, so neighbouring cells landed on different spectra, and the cells outside the locus held leftovers of the
-   build. A first beta 2.1 (same day) still had about 180 single dark cells in individual bands: the colour fix
-   (step 8) projected cells onto their colour and clipped negative values to zero. Found by the author in the
-   wavelength-sweep animation; beta 2.1 now uses the non-clipping correction above.
-   See the wavelength-sweep check in section 4 and the slices below.
-8. **Colour fix (new in beta 2).** Cells whose colour is off by more than 10⁻⁴ in xy are projected onto their exact
-   chromaticity (minimum-norm change, R ≥ 0); exact cells are untouched. Beta 2.1 uses the multiplicative correction of
-   step 7 instead ([src/expfix.py](src/expfix.py)), so no band is clipped to zero. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2
-   6.2·10⁻⁴. Code: [src/fixcolour.py](src/fixcolour.py).
+   *Why it changed:* beta 2 fitted a sigmoid-polynomial spectrum (Jakob & Hanika 2019) to each rim cell. Stepping
+   through the table one wavelength at a time, Hanatos found the result ragged: many fits had failed, and neighbouring
+   cells landed on different spectra. The construction above needs no fitting, so it cannot fail that way.
+8. **Colour fix.** Any cell whose colour is off by more than 10⁻⁴ in xy is corrected with the same multiplicative step,
+   which never clips a band to zero. In-locus mean |Δxy|: beta 1 2.7·10⁻³, beta 2 6.2·10⁻⁴.
 9. Settings (12 components, 80 neighbours, 25 % shrinkage) were held at their initial values: a grid over 8–16, 40–160
    and 10–50 % changed cross-validated error by less than 0.008 stops.
 
 Beta 1 corresponds to internal build alpha 11; it is kept in `tables/` for reference.
-
-</details>
 
 ### 3.1 Chromaticities outside the spectral locus
 
 Beta 2.1 is defined over the whole table, including chromaticities outside the spectral locus. Each of these maps to the
 locus spectrum on its ray from the D65 white, so input with no gamut compression extends to the spectral boundary
 instead of falling into empty cells.
-
-<details><summary>Show what this means, when it is useful, and its limits</summary>
 
 **Definition.** A chromaticity outside the 380–700 nm locus polygon is assigned the 5 nm locus spectrum where its ray from
 the D65 white crosses the locus (step 7). The table is therefore defined and continuous everywhere: at the locus the
@@ -222,11 +201,7 @@ between 90 % saturation and the locus, inherent in reaching exact locus spectra.
 49³ samples that change too coarsely and can show ripples there (seen in IMG_9675 with compression at 0); a finer
 bake (97³ in the same test) removes most of them.
 
-</details>
-
 ## 4. Evaluation
-
-<details><summary>Show how tables are evaluated (incl. the wavelength sweep)</summary>
 
 **Spectral metric.** Each measured spectrum is converted to linear BT.2020 RGB under D65 and passed through each
 upsampler as spektrafilm uses it: Hanatos 2026 as an emission table read with a D55 white and divided by D55; Arctic and
@@ -238,16 +213,12 @@ spectra. For sets in Athanor's training, held-out estimates are reported instead
 solved at the same chromaticities (point solves, no smoothing).
 
 **Film-frame metric.** A simulation chain (chart spectra × light → camera → upsampler → film → scan) predicts each patch's
-density in the scanned negative. Exposure is fitted on the six ColorChecker Classic greys (SG frames) or the chart's
-greys (HR-1 frames). Reported: the rms density difference between the upsampler path and the measured-spectra path
-("vs true"), which isolates the upsampler from film-model error.
+density in the scanned negative, once with the measured spectra and once with each upsampler's spectra. Exposure is
+fitted on the chart's greys (the six ColorChecker Classic greys on the SG). Reported: the rms density difference between
+the two paths, which isolates the upsampler from the film model, and the film model's own error against the real scan.
 
-**Why a camera scan, not Status M densitometry.** Spektrafilm describes each film by Status M density curves, but it
-turns them into spectral dye densities. A simulated negative therefore has a full transmittance spectrum, and any
-instrument can read it if its spectral response is known. Status M is simply one such reading: narrow bands placed on
-the dye peaks.
-
-The negatives were digitised as camera raw with a Sony A7 IV, backlit by a Yujiled D50 LED. Both spectra are known:
+**Why a camera scan, not Status M densitometry.** A simulated negative has a full transmittance spectrum, so any
+instrument with a known spectral response can read it; Status M is only one such reading. The negatives were digitised as camera raw with a Sony A7 IV, backlit by a Yujiled D50 LED. Both spectra are known:
 PhysLight's sensitivities for the camera, and the author's own measurement of the LED. So the chain reads each simulated
 negative exactly as the scan did: transmittance × LED × A7 IV sensitivities, as density over the film base. It compares
 the result with the real camera-raw density, patch by patch. No conversion to Status M is needed, and none is
@@ -315,15 +286,10 @@ variant passed the synthetic checks but yellowed real grass by 5°.
 
 ᵈ spektrafilm's bundled UltraMax 400 profile; the samples in 5.3 use the author's datasheet build.
 
-</details>
-
 ## 5. Results
 
-<details><summary>Show the benchmark tables</summary>
-
 Beta 2.1 changes only cells beyond 90 % saturation. Its character checks, spectral scores (held-out sets) and atlas
-values inside the sRGB triangle are identical to beta 2's below; the film frames were not re-run for beta 2.1 (their
-chart colours lie inside the unchanged region).
+values inside the sRGB triangle are identical to beta 2's below.
 
 ![Benchmark](figures/benchmark.png)
 
@@ -340,26 +306,9 @@ Error in stops, D65 / tungsten, [95 % interval at D65]:
 
 ᵃ held out of training. ᵇ 10-fold cross-validation over the chart patches.
 
-**Film frames** (rms density, upsampler vs measured-spectra path; one value per frame):
-
-| Film, light, chart | Hanatos 2026 | Arctic 2026 | Athanor beta 1 | Athanor beta 2 |
-|---|---|---|---|---|
-| Portra 400, GE tungsten, SG | 0.031 / 0.037 / 0.045 | 0.024 / 0.031 / 0.039 | 0.028 / 0.034 / 0.042 | 0.028 / 0.035 / 0.043 |
-| Gold 200, daylight, SG | 0.025 / 0.041 / 0.028 / 0.037 | 0.012 / 0.026 / 0.015 / 0.023 | 0.012 / 0.023 / 0.013 / 0.020 | 0.012 / 0.023 / 0.014 / 0.021 |
-| UltraMax 400, LED, SG | 0.023 / 0.028 | 0.017 / 0.022 | 0.016 / 0.021 | 0.016 / 0.021 |
-| Portra 400, LED, HR-1 ᶜ | 0.021 / 0.027 / 0.031 | 0.016 / 0.025 / 0.031 | 0.013 / 0.021 / 0.027 | 0.015 / 0.023 / 0.029 |
-| CineStill 800T, GE tungsten, HR-1 ᶜ | 0.075 / 0.085 | 0.080 / 0.092 | 0.072 / 0.083 | 0.073 / 0.083 |
-
-ᶜ the HR-1 is in Athanor's training data; beta 2 pools it, so its in-sample HR-1 advantage over beta 1 is smaller.
-
-On the UltraMax 400 SG frames, the measured-spectra path itself misses the real negative by 0.074–0.106 D, so against
-the scans every upsampler lands within ±0.002 D of the others: the film model, not the table, limits this test.
-
-**Film frames at +1 EV (2026-12-01).** The frames above were the best-registered of each bracket, at mixed exposures.
-The exposure set in camera is now known for every chart frame (bracket labels in the file names; checked against the
-negatives' densities), and the test was repeated on the +1 EV frame of each film, light and chart, so that every film is
-compared at the same exposure and away from the toe of the curve. Rms density, upsampler vs measured-spectra path; the
-last column is the film model's own error (measured-spectra path vs the scan):
+**Film frames.** One frame per film, light and chart, all at +1 EV (the in-camera exposure is known for every frame), so
+that every film is compared at the same exposure and away from the toe of its curve. Rms density, upsampler vs
+measured-spectra path; the last column is the film model's own error (measured-spectra path vs the scan):
 
 | Film, light, chart (frame) | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 | film model |
 |---|---|---|---|---|
@@ -382,16 +331,14 @@ last column is the film model's own error (measured-spectra path vs the scan):
 | Ektachrome E100 (slide), LED, SG (255) ᵈ | 0.077 | 0.072 | **0.066** | 0.187 |
 | **Mean, 17 negative frames** | 0.044 | 0.039 | **0.037** | 0.072 |
 
-Athanor is lowest or tied on 16 of 18 frames. The differences between tables (0.002–0.007 D on average) remain far
-below the film model's own error (0.072 D), so this test confirms the ranking of the spectral metric but cannot measure
-the upsamplers' accuracy on its own. CMP frames use a chart in no table's training; the HR-1 (ᶜ) is in Athanor's. The
-UltraMax 400 HR-1 +1 EV frame did not register.
-ᵈ The roll is dark overall; 255 is the correctly exposed end of its bracket. Its six greys follow the E100 datasheet
-curve within 0.05 D (Status A); read through the camera's wider bands the model's tone scale comes out steeper, hence
-the larger film-model error. The DIR-coupler model is off for reversal films in `chain.py`. Exposure fitted on the six ColorChecker Classic greys (SG) or the chart's
-greys (HR-1, CMP). Script: `src/chain/chain.py` (`MATRIX_CHART`, `E_FIX` options).
+Athanor is lowest or tied on 16 of 18 frames. The differences between tables (0.002–0.007 D on average) are far below
+the film model's own error (0.072 D): this test agrees with the spectral ranking, but cannot rank the tables on its own.
+ᶜ HR-1 frames use a chart that is in Athanor's training; the CMP chart is in no table's training.
+ᵈ A dark roll; 255 is the correctly exposed end of its bracket. Its greys follow the E100 datasheet curve within 0.05 D;
+through the camera's wider bands the model's tone scale comes out steeper, hence the larger film-model error.
+Script: `src/chain/chain.py`.
 
-**Robustness checks (2026-11-30, beta 2.1).** Three checks were added after external review.
+**Robustness checks** (added after external review).
 
 *Narrow-band illuminants.* The spectral metric was repeated under four CIE illuminants with structured spectra:
 LED-B4 (phosphor-converted white LED), LED-V2 (violet-pumped LED), FL11 (tri-band fluorescent, narrow emission lines)
@@ -430,19 +377,15 @@ the spectral metric, which involves no camera, matrix or chromatic adaptation, i
 
 *Scope of the frame test.* The chromatic adaptation (CAT16) in the frame test models a white-balanced camera workflow,
 not physical relighting of the scene; the spectral metric relights physically. Camera RGB density is a three-channel
-reading and does not characterise the dye spectra completely, and the A7 IV sensitivities (PhysLight) were not
-verified independently by the author.
+reading and does not characterise the dye spectra completely; the A7 IV sensitivities have so far been checked on one
+negative only (section 4).
 
 **Roughness** near neutral: Hanatos 2026 3.2, Athanor 2026 beta 2 6.1 (beta 1 6.3), Arctic 2026 10.2 mstop. Purple
 roughness (p95, 10⁻³): beta 1 5.1, beta 2 3.5.
 
 ![Roughness](figures/roughness.png)
 
-</details>
-
 ### 5.1 Atlas
-
-<details><summary>Show the atlas sheets</summary>
 
 Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
@@ -476,8 +419,6 @@ along a ray to the locus is steeper (ray max 1.40 → 2.69, Portra 400 D55) but 
 
 All sheets, one folder per version (other films and lights, UltraMax 400 included for beta 2, and a characterisation
 sheet per table): [docs/atlas/beta2_1/](docs/atlas/beta2_1/) · [docs/atlas/beta2/](docs/atlas/beta2/) · [docs/atlas/beta1/](docs/atlas/beta1/).
-
-</details>
 
 </details>
 
@@ -583,17 +524,15 @@ These samples illustrate the measured differences; they are not a perceptual stu
 
 ## 6. Limitations
 
-<details><summary>Show the limitations</summary>
-
 - **Hanatos is disadvantaged by this metric.** It is designed to be used with per-film adaptation in spektrafilm, which
   the spectral metric doesn't apply.
 - **Arctic's training data is not documented here.** Its scores may include sets it was trained on.
 - **Some of Athanor's numbers are in-sample.** The SG and HR-1 film frames use charts in Athanor's training data.
   Held-out figures are given where they could be computed.
-- **The test sets are small.** The film-frame comparison covers few frames (2–4 per condition). The UEF natural set has
+- **The test sets are small.** The film-frame test has one frame per film, light and chart (18). The UEF natural set has
   219 spectra, so its interval is wide (±0.02 stops).
-- **The film model limits the film-frame test.** With measured spectra the chain still misses real negatives by
-  0.04–0.1 D, more than the differences between upsamplers. That is a film-profile matter, not an upsampler one.
+- **The film model limits the film-frame test.** With measured spectra the chain still misses real negatives by about
+  0.07 D, more than the differences between upsamplers. That is a film-profile matter, not an upsampler one.
 - **Beyond 730 nm the tails are predicted, not measured.** Their error on held-out spectra is about 0.04 in reflectance
   for charts; infrared-sensitive films would need measurements to 900 nm or more.
 - **Fine ripples remain** inside the sRGB triangle (kinks 0.042). Removing more of them by pooling cost foliage greens
@@ -603,19 +542,13 @@ These samples illustrate the measured differences; they are not a perceptual stu
 
 ![Portra balance](figures/portra_balance.png)
 
-</details>
-
 ## 7. Future work
-
-<details><summary>Show future work</summary>
 
 - More natural-object spectra under licences compatible with share-alike use, or a licence for the UEF sets.
 - Natural-object and foliage spectra measured beyond 730 nm.
 - A film model close enough to real negatives that film frames can choose between tables.
 - An objective that weights film sensitivities directly, not only colour reproduction.
 - A self-contained configuration for the scripts.
-
-</details>
 
 ## 8. Reproduction
 
