@@ -343,7 +343,10 @@ Script: `src/chain/chain.py`.
 the greys, matches the measured spectral density within 0.077 D rms over 420–700 nm (0.067 D in shape alone). The
 greys agree closely. On saturated colours the model is more saturated than the film: its dye peaks are higher and its
 minima fall to zero where the real film keeps 0.1–0.2 D. That is the film model's error in the table above; it affects
-all three upsamplers alike.
+all three upsamplers alike. The readings were hand-held, and a misaligned reading loses light or mixes in neighbouring
+patches. Readings that were clearly off (one row, two greys) were repeated, and the set as a whole agrees with the
+camera scan, which samples each patch's centre, to 0.015 D. Mixed-in neighbours would show up there as lost saturation,
+so the saturation gap belongs to the film model, not to the readings.
 
 ![Gold 200: measured vs datasheet model](figures/gold200_measured_vs_datasheet.png)
 
