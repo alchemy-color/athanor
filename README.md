@@ -648,6 +648,10 @@ measurements and the figures under CC BY-SA 4.0 ([LICENSE-DATA.md](LICENSE-DATA.
 
 To cite Athanor 2026, use [CITATION.cff](CITATION.cff) (GitHub: **Cite this repository**).
 
+If Athanor is useful to you, you can support the work:
+
+<a href="https://www.buymeacoffee.com/alchemycolor"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=alchemycolor&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="40"></a>
+
 <details><summary>Show the licence notice and trademarks</summary>
 
 Copyright (C) 2026 Paulo Cunha Martins - Alchemy Color. This program is free software: you can redistribute it and/or
