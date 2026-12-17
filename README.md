@@ -342,14 +342,15 @@ tell those wavelengths apart.
 
 ![Table slices at six wavelengths: Athanor 2027, beta 2.1, beta 2, Arctic](figures/rim_slices.png)
 
-The same slices as an animation, beta 2 beside beta 2.1: see [Athanor 2027 at a glance](#athanor-2027-at-a-glance).
+The rim itself, as an animation of the same slices, beta 2 beside beta 2.1: see [Athanor 2027 at a glance](#athanor-2027-at-a-glance).
 
 *Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). From the top:
-Athanor 2027, beta 2.1, beta 2, Arctic 2026. Beta 2's rim is ragged at 500 and 530 nm; beta 2.1's rim is smooth.
-Athanor 2027 keeps that rim and is smoother inside it: the faint streaks of the betas' interior are gone. Cells outside
-the spectral locus are masked in black; there beta 2.1 and Athanor 2027 hold
-each ray's locus spectrum (section 3.1), which the animation above shows as a bright beam.
-Script: [src/rim_slices.py](src/rim_slices.py).*
+Athanor 2027, beta 2.1, beta 2, Arctic 2026, each drawn up to 90 % of the way from white to the spectral locus; the
+rest is black. Inside that limit beta 2 and beta 2.1 are the same table, and Athanor 2027 is smoother: the faint streaks
+of the betas' interior are gone. The rim beyond 90 % is left out because beta 2.1 and Athanor 2027 mix in each ray's
+pure locus spectrum there (section 3.1), which at that ray's wavelength shows as a bright spot inside the locus and a
+beam outside it; beta 2's ragged rim at 500 and 530 nm is in the animation.
+Script: [src/rim_slices.py](src/rim_slices.py) (`--rim` draws up to the locus, `--outside` everything).*
 
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
 the D65 white, in milli-stops: a proxy for banding in smooth gradients.
