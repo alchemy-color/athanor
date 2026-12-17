@@ -345,8 +345,9 @@ tell those wavelengths apart.
 The same slices as an animation, beta 2 beside beta 2.1: see [Athanor 2027 at a glance](#athanor-2027-at-a-glance).
 
 *Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). Beta 2's rim is ragged at
-500 and 530 nm; beta 2.1's rim is smooth, and outside the locus each cell carries its ray's locus wavelength (the bright
-beams). Athanor 2027 keeps that rim and is smoother inside it: the faint streaks of the betas' interior are gone.
+500 and 530 nm; beta 2.1's rim is smooth. Athanor 2027 keeps that rim and is smoother inside it: the faint streaks of
+the betas' interior are gone. Cells outside the spectral locus are masked in grey; there beta 2.1 and Athanor 2027 hold
+each ray's locus spectrum (section 3.1), which the animation above shows as a bright beam.
 Script: [src/rim_slices.py](src/rim_slices.py).*
 
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
