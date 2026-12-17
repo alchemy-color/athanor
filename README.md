@@ -673,8 +673,8 @@ These samples illustrate the measured differences; they are not a perceptual stu
 - **Kinks remain in the saturated corners** of the sRGB triangle (0.054), and the synthetic yellow → green span is
   narrower than the betas' (37° against 41°), although real foliage did not move (section 4).
 - **One of the film term's 24 representative films is a profile of Velvia 50,** a film the benchmark also uses (another
-  profile of it). The term's gain is small (section 3, step 6), so this cannot explain the results, but the benchmark
-  films are not strictly unseen.
+  profile of it). A build whose film term excludes the five benchmark films scores the same within 0.001 stops on every
+  set and light, and also passes the release criterion (`hold.py … xb=1`).
 - **The eye check was the author's alone:** the candidate was approved on real frames (foliage and skin) by one viewer.
 - **The UEF sets are excluded for licence reasons** and serve as tests only. The UEF natural set covers 400–700 nm (the
   rest is extended flat here) and its 400–410 nm readings look faulty; over 420–700 nm beta 2.1 scored 0.089 against
