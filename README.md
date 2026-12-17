@@ -501,6 +501,29 @@ negative only (section 4).
 
 ![Roughness](figures/roughness.png)
 
+**Smoothness beyond neutral** ([src/smoothness.py](src/smoothness.py)). The roughness above looks at one film near
+white, on the table's own cells. This measure covers the whole usable gamut and does not depend on a table's grid:
+colours on a uniform xy lattice (step 0.005) go through the cubic lookup spektrafilm uses and expose five films under
+D65. *Ripple* is what remains of the log exposure after its local smooth trend (a quadratic fit over 0.04 × 0.04 xy) is
+removed: the fine wiggles that band or mottle a gradient. *Curvature* is the largest second difference in four
+directions (kinks). *Spectral jaggedness* is the mean second difference of the log spectra along wavelength, 420–700 nm.
+
+| Ripple p95 (milli-stops) / curvature p95 (mstop per (0.01 xy)²) | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 | Athanor 2027 |
+|---|---|---|---|---|
+| Near neutral (within 0.06 xy of white) | **1.0** / 24 | 13.4 / 65 | 7.7 / 39 | 3.2 / **20** |
+| sRGB triangle | 8.0 / 132 | 5.9 / 64 | 5.4 / **60** | **4.1** / 62 |
+| P3 triangle | 8.4 / 158 | 7.4 / 116 | 5.8 / 98 | **4.1** / **68** |
+| BT.2020, to 90 % saturation | 7.7 / 159 | 7.4 / 179 | 6.0 / 119 | **3.8** / **67** |
+| Spectral jaggedness, sRGB / BT.2020 to 90 % (× 1000) | 19 / 22 | 26 / 155 | 15 / 21 | **13** / 22 |
+
+![Smoothness](figures/smoothness.png)
+
+Athanor 2027 has the least ripple over the sRGB, P3 and BT.2020 regions and stays even out to 90 % saturation, where
+the other tables roughen. Very close to white Hanatos 2026 is the smoothest by this measure (1.0 against 3.2
+milli-stops), although Athanor 2027 bends least there. In the maps, Arctic and beta 2.1 show a crease beside the white
+point, Hanatos a rough red corner, and Athanor 2027 a streak along the red–yellow edge of sRGB: the kinks the atlas
+reports below.
+
 Diagnostic sheets in the layout of the sheets Arctic's author posted in the pixls.us thread "spektrafilm tech
 discussions", for Kodak Portra 400 under a D55 relight, as in that reference. Our own implementation:
 [src/atlas.py](src/atlas.py). Click a sheet to open it.

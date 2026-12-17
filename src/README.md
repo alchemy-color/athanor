@@ -41,6 +41,7 @@ Environment for all scripts: `PY` (the spektrafilm Python), `SPEKTRA_LUTS` (spek
 | `rim_slices.py` | Table slices at six wavelengths, one row per table (`figures/rim_slices.png`). |
 | `sweep.py` | Wavelength sweep: spectral colours at saturation s, worst step along the sweep. |
 | `roughness.py`, `purple_lin.py` | Roughness near neutral and in the purples. |
+| `smoothness.py` | Smoothness on a uniform xy lattice through the cubic lookup, five films: ripple, curvature, spectral jaggedness by region (`figures/smoothness.png`, `.json`). |
 | `atlas.py`, `atlas_all.sh` | Atlas sheets and their metrics (`docs/atlas/<version>/`). |
 | `chain/` | Film-frame test: simulated chart → camera → upsampler → film → scan, against the author's scanned negatives (`chain.py`, `eval_all.py`, `chart_extract.py`, `negative_chart_density.py`, `arctic_upsampling.py`). |
 

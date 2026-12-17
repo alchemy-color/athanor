@@ -32,6 +32,9 @@ beta tables stay in `tables/`.
   Morimoto × 10 (Munsell failed under two lights); IT8.7 (SG cross-validated 0.122 → 0.142); FOGRA51 (no difference);
   β = 1,500 (roughness 1.7, orchard 1.7° yellower); density-adaptive smoothing (roughness down to 1.1, Munsell 0.104 →
   0.107); a dual variable for the colour constraint (diverged in saturated cells).
+- **Smoothness measure added (2026-12-17, after release):** `src/smoothness.py`, ripple / curvature / spectral jaggedness on a
+  uniform xy lattice for five films. Ripple p95, sRGB: Hanatos 8.0, Arctic 5.9, beta 2.1 5.4, Athanor 2027 4.1 mstop;
+  near neutral Hanatos 1.0, Athanor 2027 3.2. New rim slices figure with a 2027 row (`src/rim_slices.py`).
 - **Repository:** atlas in `docs/atlas/2027/`; comparator and all 24 samples re-rendered with Athanor 2027
   (`src/render_samples_all.sh`); figures (benchmark, roughness, coverage) updated; explainer PDF updated.
 
