@@ -3,6 +3,11 @@
 ## The author's own measurements (included)
 - `charts/HR-1_i1Pro3_M0.cgats.txt`: Barbieri HR-1, 1,131 patches, X-Rite i1Pro 3, M0, BabelColor PatchTool, 2024-02-26.
 - `charts/ColorChecker_SG_i1Pro3_M0.cgats.txt`: X-Rite ColorChecker SG, 140 patches, i1Pro 3, M0, 2024-02-27.
+- `charts/athanor2027_own_charts.tsv`: the author's readings added to training in Athanor 2027, one spectrum per line
+  (set, index, 81 reflectances 380–780 nm at 5 nm): CMP DT2 (246), a custom chart (150), ColorChecker Passport (30) and
+  Video (17). Beyond the i1Pro's 730 nm these are extended flat (not completed by `src/tails.py`).
+- `athanor2027/film_functionals.npz`: the 144 exposure functionals of Athanor 2027's film term (`W`: light × layer
+  sensitivity, normalised; `films`: the 24 representative profiles; `lights`).
 - `illuminants/Yujiled_D50_LED.cgats.txt`: the LED that lit most chart shoots (~4,870 K).
 - `illuminants/GE_tungsten_2580K.cgats.txt`: the GE filament bulb (2,580 K, Ra 99.6, BabelColor CT&A, 2024-02-26).
 - `film_patches/*.npz`: per-patch camera-raw densities from the scanned negatives, registered to the charts (no images).
@@ -16,6 +21,12 @@
 
 ## Third-party, included
 - `camera/Sony_ILCE-7M4_380_780_5.json`: Sony A7 IV spectral sensitivities, Wētā Digital (PhysLight, "lightsaber" rig), Apache-2.0, unmodified.
+
+## Third-party, included (CC BY 4.0)
+- `public/athanor2027_public_extra.tsv` (same layout as above): `msc_soil`, 210 spectra from "Munsell soil color chart: a
+  spectral reflectance dataset" (R. Z. Fadillah, doi:10.5281/zenodo.8346858), and `mogao`, 102 pigment spectra from the
+  dataset of "An Integrate method for Color Correction based on Color Constancy for Early Mural Images in Mogao
+  Grottoes" (Z. Liu, doi:10.5281/zenodo.7013793). Both CC BY 4.0; brought to 380–780 nm at 5 nm (changed from the originals).
 
 ## Public data (fetched, not redistributed)
 | Set | Spectra | Source | Terms |

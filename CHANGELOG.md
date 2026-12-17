@@ -1,5 +1,40 @@
 # Changelog
 
+## Athanor 2027, version 1.0 (2026-12-17)
+First release out of beta. New table `tables/athanor2027_reflectance_xy_tc.{npy,toml}` (identifier `athanor2027`); the
+beta tables stay in `tables/`.
+- **Release criteria, fixed before any variant was built:** on six held-out sets (ISSA skin of unseen subjects, NIST skin,
+  UEF Munsell, UEF natural, Morimoto natural, ColorChecker SG) under seven lights (D65, measured tungsten, CIE A, LED-B4,
+  LED-V2, FL11, LED-RGB1), film-layer exposure error lower than, or within noise of, both Arctic 2026 and Hanatos 2026
+  (paired bootstrap over spectra, 95 %); film frames lowest or tied as before; roughness no higher than Hanatos 2026;
+  no sweep spikes; and the author's approval by eye on real frames. The film negatives entered no fit and no setting.
+- **Whole table in one solve** (`src/athanor2027/`): per band, a thin-plate smoothing spline of log reflectance over the
+  chromaticity grid, fitted to all training spectra at once, alternated with a per-cell projection onto each cell's exact
+  colour. Replaces the per-cell solver, the smoothing pass and the purple step of the betas. Rim (`rim3.py`) and colour
+  fix (`expfix.py`) as in beta 2.1.
+- **Film term:** fields of mean log exposure for 144 functionals (24 representative films of a 239-film bank × 3 layers ×
+  D65 and A) pull each cell in the last iterations. Small gain (Munsell 0.099 → 0.096, Morimoto held out 0.198 → 0.194).
+- **Weights:** natural sets (ACES, CIE, Morimoto) 6, skin 3, real leaves × 1.5. Unweighted, the fit yellowed real foliage
+  by about 5° (orchard 120.8° against 126.0° for beta 2.1) while passing the synthetic checks.
+- **More training spectra:** the author's CMP DT2 (246), custom chart (150), ColorChecker Passport (30) and Video (17),
+  now in `data/charts/athanor2027_own_charts.tsv`; the Munsell soil colour chart (210, Zenodo 8346858, CC BY 4.0) and
+  Mogao Grottoes mural pigments (102, Zenodo 7013793, CC BY 4.0), in `data/public/athanor2027_public_extra.tsv`.
+- **Held-out scores** (stops, D65; beta 2.1 → 2027): ISSA skin 0.021 → 0.023; NIST skin 0.020 → 0.026; Munsell 0.112 →
+  0.102; UEF natural 0.243 → 0.237; Morimoto 0.190 → 0.176; SG 0.113 → 0.122. Significant losses to Arctic or Hanatos in
+  84 comparisons: beta 2.1 six (Munsell under five lights, UEF natural under D65), Athanor 2027 none.
+- **Structure:** roughness near neutral 6.1 → 2.9 mstop (Hanatos 2026: 3.2); cells with a zero band 9 % → 1 %; path LUT
+  peak 0.125 → 0.094; kinks 0.042 → 0.054 (saturated corners; unchanged by more smoothing); sweep worst step at
+  s = 0.90 / 0.95 / 0.98: 0.001 / 0.008 / 0.021 (beta 2.1 0.006 / 0.014 / 0.012; Arctic 0.013 / 0.034 / 0.066).
+- **Character:** sky chroma 1.24 (as beta 2); crimson 18.1°; yellow → green span 41.2° → 37.3°; real foliage within 0.5°
+  of beta 2.1 on five frames and two films; in renders skin 0.1–1.5° warmer, skies and blues 1–2° toward Arctic's.
+- **Film frames:** lowest or tied on 17 of 18 (beta 2.1: 16); mean of 17 negative frames 0.037 D (unchanged).
+- **Tried and not kept:** direct film-exposure regression with the betas' solver (no gain); equal set weights (foliage);
+  Morimoto × 10 (Munsell failed under two lights); IT8.7 (SG cross-validated 0.122 → 0.142); FOGRA51 (no difference);
+  β = 1,500 (roughness 1.7, orchard 1.7° yellower); density-adaptive smoothing (roughness down to 1.1, Munsell 0.104 →
+  0.107); a dual variable for the colour constraint (diverged in saturated cells).
+- **Repository:** atlas in `docs/atlas/2027/`; comparator and all 24 samples re-rendered with Athanor 2027
+  (`src/render_samples_all.sh`); figures (benchmark, roughness, coverage) updated; explainer PDF updated.
+
 ## 2026 beta 2.1 (2026-11-30)
 - **Rim rebuilt** after a wavelength-sweep report by Hanatos (Johannes Hanika), who stepped through beta 2 one wavelength
   at a time and saw discontinuities along the rim. Causes: 744 of about 3,700 rim cells had failed beta 2's per-cell

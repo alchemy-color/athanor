@@ -22,6 +22,10 @@ whether this repository **redistributes** it or only **references** or **fetches
 | Source | Author | Link | Licence | Here |
 |---|---|---|---|---|
 | HR-1 (Superchroma) and ColorChecker SG chart readings, i1Pro 3, M0 | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/charts/` |
+| CMP DT2, custom chart, ColorChecker Passport and Video readings (443 spectra; in training from Athanor 2027) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/charts/athanor2027_own_charts.tsv` |
+| Munsell soil color chart: a spectral reflectance dataset (210; in training from Athanor 2027) | Riestiya Zain Fadillah | https://doi.org/10.5281/zenodo.8346858 | CC BY 4.0 | **redistributed**, brought to 380–780 nm at 5 nm: `data/public/athanor2027_public_extra.tsv` |
+| Mogao Grottoes mural pigment spectra, dataset of "An Integrate method for Color Correction based on Color Constancy for Early Mural Images in Mogao Grottoes" (102; in training from Athanor 2027) | Zhen Liu | https://doi.org/10.5281/zenodo.7013793 | CC BY 4.0 | **redistributed**, brought to 380–780 nm at 5 nm: `data/public/athanor2027_public_extra.tsv` |
+| Film exposure functionals for Athanor 2027's film term (24 representative films × 3 layers × 2 lights), derived from spektrafilm profiles and the author's datasheet builds | Paulo Cunha Martins; profiles by Andrea Volpato and the author | this repository | CC BY-SA 4.0 | **redistributed**: `data/athanor2027/film_functionals.npz` |
 | Camera frames used for the image samples (S-Log3, Sony A7 IV) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed** as downsized renders: `figures/samples/`, `docs/img/` |
 | Portrait samples (8 raw stills, rendered and downsized) | Signature Edits and its contributing photographers | https://www.signatureedits.com/free-raw-photos/ | Signature Edits Free Raw Files License (not CC BY-SA; its terms exclude rights in recognizable people) | **redistributed** as downsized renders in `figures/samples/portrait_*` and `docs/img/portrait_*` |
 | Kodak UltraMax 400 datasheet build (spektrafilm profile) | Paulo Cunha Martins, from Kodak's published datasheet; spektrafilm profile template by Andrea Volpato | this repository | CC BY-SA 4.0 | **redistributed**: `data/media/` |
@@ -35,12 +39,13 @@ whether this repository **redistributes** it or only **references** or **fetches
 | X-Rite ColorChecker | X-Rite / Calibrite | trademark of its owner | | the chart was measured by the author; no X-Rite reference data used |
 | ColorChecker reference spectra (BabelColor average; only in the earlier table that fills cells where the solver fails, mostly outside the visible gamut) | Danny Pascale, BabelColor | via colour-science | BSD-3 (colour-science distribution) | via colour-science |
 
-## Data NOT used in the published table (licence)
+## Data NOT used in the published table
 
-| Source | Author | Why it's out of Athanor 2026 |
+| Source | Author | Why it's out of Athanor |
 |---|---|---|
 | UEF Munsell matt (1,269) and natural colour spectra (219) | Computational Spectral Imaging Research Group, University of Eastern Finland, https://sites.uef.fi/spectral/databases-software/ | UEF states it grants no licence for commercial use. That's incompatible with CC BY-SA, which allows commercial use. Used only as an independent **test** set in `src/bench_final.py` (fetched by the user, not redistributed). |
-| CMP DT2, ColorChecker Video / Passport, IT8.7 readings (the author's) | Paulo Cunha Martins | left out of training: cross-validation showed they hurt accuracy |
+| IT8.7 readings (the author's) | Paulo Cunha Martins | left out of training: photographic dyes; raised the cross-validated SG error. (CMP DT2, Passport and Video were out of the 2026 betas and are in Athanor 2027.) |
+| FOGRA51 characterisation data | Fogra | tested for Athanor 2027, made no difference, not used |
 | Raw chart photographs (ARW) | Paulo Cunha Martins | not shared (size, privacy); patch values are shared instead |
 | USGS spectral library splib07, https://doi.org/10.5066/F7RR1WDJ (public domain) | U.S. Geological Survey | not used: its download hosts block automated fetching; infrared tails come from the training sets instead |
 | ECOSTRESS spectral library, https://speclib.jpl.nasa.gov | NASA JPL / Caltech | not used: all rights reserved |

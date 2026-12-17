@@ -3,7 +3,20 @@
 Environment for all scripts: `PY` (the spektrafilm Python), `SPEKTRA_LUTS` (spektrafilm's `data/luts/spectral_upsampling`),
 `SPEKTRA_WORK`, `SPEKTRA_PROJECT` (see each docstring). Every script starts with a docstring giving its usage.
 
-## Build the current table (beta 2.1)
+## Build the current table (Athanor 2027)
+
+| Script | Role |
+|---|---|
+| `build_athanor2027.sh` | **Athanor 2027**: training sets (`athanor2027/data27.py`), whole-table solve, rim (`rim3.py`), colour fix (`expfix.py`). Reproduces `tables/athanor2027_*` bit for bit. |
+| `athanor2027/sp.py` | Grid, thin-plate penalty, interpolation matrix, training sets and extra spectra. |
+| `athanor2027/a27.py` | The solver: spline fit alternated with the per-cell exact-colour projection, film term, leaf weight. |
+| `athanor2027/sp2.py`, `bank.py` | Film exposure functionals (stored in `data/athanor2027/`), and the film bank they come from. |
+| `athanor2027/build.py` | Builds a table from `key=value` settings (weights, beta, mu, extras). |
+| `athanor2027/hold.py`, `ev.py` | Held-out scores and the release criterion (paired bootstrap vs Arctic and Hanatos, 7 lights); scores of any table. |
+| `athanor2027/fol.py` | Foliage check on the green pixels of real frames. |
+| `athanor2027/_env.py` | Paths (defaults from the repository; caches in `$SPEKTRA_WORK/athanor2027` or `$A27`). |
+
+## Build beta 2.1 and beta 2
 
 | Script | Role |
 |---|---|
@@ -35,7 +48,7 @@ Environment for all scripts: `PY` (the spektrafilm Python), `SPEKTRA_LUTS` (spek
 | Script | Role |
 |---|---|
 | `make_figures.py` | The README's PNG figures (benchmark, roughness, gamut coverage, Portra balance). |
-| `render_photos.py` | The image samples and comparator frames (S-Log3 or DaVinci Intermediate input, any film / paper). |
+| `render_samples_all.sh`, `render_photos.py` | The image samples and comparator frames (every frame with its settings; S-Log3 or DaVinci Intermediate input, any film / paper). |
 | `render_charts.py` | Chart images from their i1Pro spectra (`figures/charts/`, `figures/charts.png`). |
 
 ## Data readers
@@ -45,7 +58,7 @@ Environment for all scripts: `PY` (the spektrafilm Python), `SPEKTRA_LUTS` (spek
 | `fetch_public_data.py` | Downloads ISSA and Morimoto (not redistributed here). |
 | `issa/issa_read.py`, `issa/issa_parse.py` | Read the ISSA archive into spectra at 380–780 nm. |
 
-## History (not needed to rebuild beta 2.1)
+## History (not needed to rebuild the tables above)
 
 Kept so the steps described in the README and CHANGELOG can be repeated.
 
