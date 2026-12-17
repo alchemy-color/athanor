@@ -340,13 +340,14 @@ as a spike ([src/sweep.py](src/sweep.py)).
 At s = 0.995 every table spikes in deep red (645–660 nm), where the locus folds onto almost one point and no table can
 tell those wavelengths apart.
 
-![Table slices at six wavelengths: beta 2, beta 2.1, Arctic](figures/rim_slices.png)
+![Table slices at six wavelengths: beta 2, beta 2.1, Athanor 2027, Arctic](figures/rim_slices.png)
 
 The same slices as an animation, beta 2 beside beta 2.1: see [Athanor 2027 at a glance](#athanor-2027-at-a-glance).
 
 *Table slices (reflectance at one wavelength over the table's chromaticity square, log scale). Beta 2's rim is ragged at
 500 and 530 nm; beta 2.1's rim is smooth, and outside the locus each cell carries its ray's locus wavelength (the bright
-beams).*
+beams). Athanor 2027 keeps that rim and is smoother inside it: the faint streaks of the betas' interior are gone.
+Script: [src/rim_slices.py](src/rim_slices.py).*
 
 **Roughness.** The second difference of the Portra 400 layer exposures across neighbouring cells, p95 within 0.06 xy of
 the D65 white, in milli-stops: a proxy for banding in smooth gradients.

@@ -1,0 +1,17 @@
+"""Table slices: reflectance at one wavelength over each table's chromaticity square (log scale), one row per table.
+A jump in the table shows as a ragged edge or a speck. usage: rim_slices.py [out.png]   (default figures/rim_slices.png)
+env: SPEKTRA_LUTS (spektrafilm's data/luts/spectral_upsampling)"""
+import os, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+V = os.environ["SPEKTRA_LUTS"] + "/"; out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures", "rim_slices.png")
+TABLES = [("athanor2026beta2", "Athanor 2026 beta 2"), ("athanor2026beta2_1", "Athanor 2026 beta 2.1"), ("athanor2027", "Athanor 2027"), ("arctic2026beta04", "Arctic 2026 beta 04")]
+WLS = [420, 500, 530, 600, 640, 690]; LO, HI = -3.0, 0.5   # log10 of the stored reflectance
+plt.rcParams.update({"font.family": "Helvetica", "font.size": 11})
+fig, axs = plt.subplots(len(TABLES), len(WLS), figsize=(2.6 * len(WLS), 2.6 * len(TABLES)), gridspec_kw={"wspace": 0.015, "hspace": 0.015, "left": 0, "right": 1, "top": 1, "bottom": 0})
+for r, (tid, lab) in enumerate(TABLES):
+    T = np.load(V + tid + "_reflectance_xy_tc.npy").astype(float)
+    for c, wl in enumerate(WLS):
+        ax = axs[r, c]; ax.imshow(np.clip(np.log10(np.maximum(T[:, :, (wl - 380) // 5], 1e-12)), LO, HI), origin="lower", cmap="gray", vmin=LO, vmax=HI, interpolation="nearest")
+        ax.set_xticks([]); ax.set_yticks([]); [s.set_visible(False) for s in ax.spines.values()]
+        if r == 0: ax.set_title(f"{wl} nm", fontsize=11)
+    axs[r, 0].set_ylabel(lab, rotation=0, ha="right", va="center", labelpad=12)
+fig.savefig(out, dpi=120, bbox_inches="tight", facecolor="white"); print("wrote", out)

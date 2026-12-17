@@ -38,6 +38,7 @@ Environment for all scripts: `PY` (the spektrafilm Python), `SPEKTRA_LUTS` (spek
 | `bench_final.py` | Spectral benchmark on measured sets (5 films, D65 and tungsten), with bootstrap intervals. |
 | `heldout_clean.py` | Held-out estimates for the sets Athanor trains on (point solves, sets left out). |
 | `gate.py` | Character checks: sky chroma, yellow → green separation, crimson hue. |
+| `rim_slices.py` | Table slices at six wavelengths, one row per table (`figures/rim_slices.png`). |
 | `sweep.py` | Wavelength sweep: spectral colours at saturation s, worst step along the sweep (beta 2.1). |
 | `roughness.py`, `purple_lin.py` | Roughness near neutral and in the purples. |
 | `atlas.py`, `atlas_all.sh` | Atlas sheets and their metrics (`docs/atlas/<version>/`). |
