@@ -2,7 +2,7 @@
 (datasheet build) on Kodak Portra Endura with chosen upsamplers, using the helper's bake (tools/spektra_server.py, 49^3,
 input gamut compression on, strength --igs, default 3 as in Alchemy Film). Pre-adjustment per frame, before the film: exposure scaled so the log-average luminance
 (5-95 % quantiles) is 18 % grey, then --ev (default -0.5); black level --bl (default 0); output sRGB; optional grey-world white balance on mid-tones (--wb), as a camera operator would.
-usage: render_photos.py <out.png> <image> [--input slog3|di] [--wb 0|1] [--ev E] [--width W] [--ups athanor2026beta1,arctic,hanatos2026]
+usage: render_photos.py <out.png> <image> [--input slog3|di] [--wb 0|1] [--ev E] [--width W] [--ups hanatos2026,arctic,athanor2027]
        [--tiles <prefix>] (also save each upsampler as <prefix>__<id>.jpg)  [--crop x0,y0,x1,y1] (source pixels, before downsizing)
 env: SPEKTRA_PROJECT (for tools/)"""
 import os, sys, numpy as np, tifffile, colour
@@ -23,7 +23,7 @@ def lookup(T, n, x):
                 out = out + w[..., None] * T[i[..., 2] + db, i[..., 1] + dg, i[..., 0] + dr]
     return out
 out, src = sys.argv[1], sys.argv[2]; kind = opt("--input", "slog3"); wb = int(opt("--wb", "0")); ev = float(opt("--ev", "-0.5")); bl = float(opt("--bl", "0.0")); W = int(opt("--width", "480"))
-ups = opt("--ups", "athanor2026beta1").split(","); n = 49
+ups = opt("--ups", "athanor2027").split(","); n = 49
 for _u in ups: S.UPSAMPLERS.setdefault(_u, _u)   # test tables (e.g. v_n3m) by their file id
 a = tifffile.imread(src)[..., :3]; img = a.astype(float) / float(np.iinfo(a.dtype).max)
 if "--crop" in sys.argv: x0, y0, x1, y1 = [int(v) for v in opt("--crop", "").split(",")]; img = img[y0:y1, x0:x1]

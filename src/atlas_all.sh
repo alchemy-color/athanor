@@ -1,7 +1,7 @@
 #!/bin/sh
 # Render all atlas sheets for one Athanor version (with Arctic 2026 and Hanatos 2026 beside it) into docs/atlas/<dir>/,
 # 600-px thumbnails into docs/atlas/<dir>/thumbs/, and the header metrics into docs/atlas/<dir>/metrics.json.
-# usage: atlas_all.sh <athanor table id> <dir>     e.g. atlas_all.sh athanor2026beta2 beta2
+# usage: atlas_all.sh <athanor table id> <dir>     e.g. atlas_all.sh athanor2027 2027
 # env: SPEKTRA_LUTS, SPEKTRA_WORK (see atlas.py)
 set -e
 cd "$(dirname "$0")/.."

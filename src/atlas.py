@@ -3,7 +3,7 @@
 
 usage: atlas.py film <table> <film profile> <relight D55|A|GE> <out.jpg>
        atlas.py char <table> <out.jpg>
-  <table>: athanor2026beta1 | arctic2026beta04 | hanatos2026   (read from $SPEKTRA_LUTS)
+  <table>: athanor2027 | athanor2026beta2_1 | arctic2026beta04 | hanatos2026   (read from $SPEKTRA_LUTS)
 env: SPEKTRA_LUTS (spektrafilm's spectral_upsampling folder), SPEKTRA_WORK (for upsampler/public data), GE_SPECTRUM.
 
 Definitions (all maps on a regular CIE 1931 xy grid, 0.0025 step, inside the spectral locus; all tables are read at D65 scene
@@ -35,7 +35,7 @@ CMF = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(SH).v
 D65 = colour.SDS_ILLUMINANTS["D65"].copy().align(SH).values; D55 = np.asarray(standard_illuminant("D55")[:], float)
 W = np.array([0.31271, 0.32902]); LOC = spectral_locus_xy(); LPATH = Path(LOC)
 P2020 = np.array([[0.708, 0.292], [0.170, 0.797], [0.131, 0.046]]); P709 = np.array([[0.64, 0.33], [0.30, 0.60], [0.15, 0.06]])
-NAMES = {"athanor2026beta1": "Athanor 2026 beta 1", "arctic2026beta04": "Arctic 2026 beta 04", "hanatos2026": "Hanatos 2026"}
+NAMES = {"athanor2027": "Athanor 2027", "athanor2026beta2_1": "Athanor 2026 beta 2.1", "athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "arctic2026beta04": "Arctic 2026 beta 04", "hanatos2026": "Hanatos 2026"}
 
 def light(name):
     if name == "D55": return D55
