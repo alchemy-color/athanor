@@ -15,13 +15,13 @@ _cm = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(colou
 from scipy.ndimage import gaussian_filter
 UP = 4; _g = ((np.arange(192 * UP) + 0.5) / UP - 0.5) / 191; _W = np.array([0.3127, 0.3290]); _p = su._quad2tri(np.stack(np.meshgrid(_g, _g, indexing="ij"), -1).reshape(-1, 2))
 INS = Path(_W + (_l - _W) * SMAX).contains_points(_p).reshape(192 * UP, 192 * UP)   # the locus polygon shrunk toward the D65 white
-INS = gaussian_filter(INS.astype(float), 1.5 * UP)[..., None]   # soft edge, about 1.5 table cells
+INS = gaussian_filter(INS.astype(float), 0.5 * UP)[..., None]   # soft edge, about half a table cell
 fig, axs = plt.subplots(len(TABLES), len(WLS), figsize=(2.6 * len(WLS), 2.6 * len(TABLES)), gridspec_kw={"wspace": 0.015, "hspace": 0.015, "left": 0, "right": 1, "top": 1, "bottom": 0})
 for r, (tid, lab) in enumerate(TABLES):
     T = np.load(V + tid + "_reflectance_xy_tc.npy").astype(float)
     for c, wl in enumerate(WLS):
         img = plt.cm.gray((np.clip(np.log10(np.maximum(T[:, :, (wl - 380) // 5], 1e-12)), LO, HI) - LO) / (HI - LO)).repeat(UP, 0).repeat(UP, 1)
-        if not OUTSIDE: img[..., :3] *= INS
+        if not OUTSIDE: img[..., :3] = np.clip(img[..., :3] * INS, 0, 1)
         ax = axs[r, c]; ax.imshow(img, origin="lower", interpolation="nearest")
         ax.set_xticks([]); ax.set_yticks([]); [s.set_visible(False) for s in ax.spines.values()]
         if r == 0: ax.set_title(f"{wl} nm", fontsize=11)
