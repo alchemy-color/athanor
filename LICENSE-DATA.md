@@ -2,8 +2,9 @@
 
 Copyright © 2024–2026 Paulo Cunha Martins - Alchemy Color.
 
-The upsampler tables (`tables/`), the author's measurements (`data/charts/`, `data/illuminants/`, `data/film_patches/`, `data/athanor2027/`) and
-the figures (`figures/`) are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International** licence
+The upsampler tables (`tables/`), the author's measurements and derived data (`data/charts/`, `data/illuminants/`,
+`data/film_patches/`, `data/film_spectra/`, `data/media/`, `data/athanor2027/`, `data/results/`) and the figures
+(`figures/`, `docs/atlas/`, `docs/img/`, except the portrait samples `figures/samples/portrait_*` and `docs/img/portrait_*`) are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International** licence
 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
 You may use, share and adapt them, including commercially, as long as you credit "Paulo Cunha Martins - Alchemy Color

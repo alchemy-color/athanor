@@ -17,7 +17,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 | MST++ (spectral reconstruction from RGB; reviewed, not used) | Cai et al., CVPRW 2022 | https://github.com/caiyuanhao1998/MST-plus-plus | MIT | reference only |
 | Open Film Tools, camera characterization (reviewed, not used) | Andreas Karge, HdM Stuttgart | https://www.hdm-stuttgart.de (Open Film Tools) | presentation | reference only |
 
-## Spectral data used to build the table
+## Data in or behind this repository
 
 | Source | Author | Link | Licence | Here |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 | Munsell soil color chart: a spectral reflectance dataset (210; in training from Athanor 2027) | Riestiya Zain Fadillah | https://doi.org/10.5281/zenodo.8346858 | CC BY 4.0 | **redistributed**, brought to 380–780 nm at 5 nm: `data/public/athanor2027_public_extra.tsv` |
 | Mogao Grottoes mural pigment spectra, dataset of "An Integrate method for Color Correction based on Color Constancy for Early Mural Images in Mogao Grottoes" (102; in training from Athanor 2027) | Zhen Liu | https://doi.org/10.5281/zenodo.7013793 | CC BY 4.0 | **redistributed**, brought to 380–780 nm at 5 nm: `data/public/athanor2027_public_extra.tsv` |
 | Film exposure functionals for Athanor 2027's film term (24 representative films × 3 layers × 2 lights), derived from spektrafilm profiles and the author's datasheet builds | Paulo Cunha Martins; profiles by Andrea Volpato and the author | this repository | CC BY-SA 4.0 | **redistributed**: `data/athanor2027/film_functionals.npz` |
-| Camera frames used for the image samples (S-Log3, Sony A7 IV) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed** as downsized renders: `figures/samples/`, `docs/img/` |
+| Camera frames used for the image samples (S-Log3 video frames and raw stills) | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed** as downsized renders: `figures/samples/`, `docs/img/` |
 | Portrait samples (8 raw stills, rendered and downsized) | Signature Edits and its contributing photographers | https://www.signatureedits.com/free-raw-photos/ | Signature Edits Free Raw Files License (not CC BY-SA; its terms exclude rights in recognizable people) | **redistributed** as downsized renders in `figures/samples/portrait_*` and `docs/img/portrait_*` |
 | Kodak UltraMax 400 datasheet build (spektrafilm profile) | Paulo Cunha Martins, from Kodak's published datasheet; spektrafilm profile template by Andrea Volpato | this repository | CC BY-SA 4.0 | **redistributed**: `data/media/` |
 | Yujiled LED and GE tungsten bulb spectra and their TM-30 reports | Paulo Cunha Martins | this repository | CC BY-SA 4.0 | **redistributed**: `data/illuminants/`, `figures/light_sources_tm30.png` |
@@ -37,7 +37,7 @@ whether this repository **redistributes** it or only **references** or **fetches
 | RAW to ACES training spectra (190) | Academy of Motion Picture Arts and Sciences | https://github.com/AcademySoftwareFoundation/rawtoaces (via colour-science) | A.M.P.A.S. licence (permissive) | via colour-science |
 | CIE 2017 colour fidelity index samples (99) | CIE 224:2017 | via colour-science | BSD-3 (colour-science distribution) | via colour-science |
 | X-Rite ColorChecker | X-Rite / Calibrite | trademark of its owner | | the chart was measured by the author; no X-Rite reference data used |
-| ColorChecker reference spectra (BabelColor average; only in the earlier table that fills cells where the solver fails, mostly outside the visible gamut) | Danny Pascale, BabelColor | via colour-science | BSD-3 (colour-science distribution) | via colour-science |
+| ColorChecker reference spectra (BabelColor average; only in the earlier table that fills cells where the solver fails, mostly outside the visible gamut; 2026 betas only, not in Athanor 2027) | Danny Pascale, BabelColor | via colour-science | BSD-3 (colour-science distribution) | via colour-science |
 
 ## Data NOT used in the published table
 

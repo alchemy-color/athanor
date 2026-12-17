@@ -1,0 +1,20 @@
+# Descriptor for the Hanatos 2026 comparison table (not redistributed here): the spectra table built from vkdt's 2026
+# mkspectra coefficients (spektrafilm's compute_lut_spectra, 192 x 192 x 81, values limited to 0 .. 16.3). It is a
+# reflectance table for D65: spectrum x D65 has the cell's chromaticity. Copy this file next to the table, saved as
+# hanatos2026vkdt_reflectance_xy_tc.npy, in spektrafilm's data/luts/spectral_upsampling.
+identifier = "hanatos2026vkdt"
+file = "hanatos2026vkdt_reflectance_xy_tc.npy"
+kind = "reflectance"
+title = "Hanatos 2026 (vkdt 2026 tool, built by Alchemy Color for comparison; not an official release)"
+
+[array]
+lut_size = 192
+bands = 81
+spectral_shape = [380, 780, 5]
+dtype = "float16"
+observer = "CIE 1931 2 Degree Standard Observer"
+
+[reflectance]
+scene_illuminant = "D65"
+midgray = 0.184
+bounded = false

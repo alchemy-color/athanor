@@ -10,7 +10,9 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.environ.get("SPEKTRA_PROJECT", "."), "tools"))
 import spektra_server as S
 S.UPSAMPLERS["athanor_beta1"] = "athanor_beta1"; S.UPSAMPLERS["athanor2026beta1"] = "athanor2026beta1"
-NAMES = {"athanor2027": "Athanor 2027", "athanor2026beta2_1": "Athanor 2026 beta 2.1", "athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026"}
+NAMES = {"athanor2027": "Athanor 2027", "athanor2026beta2_1": "Athanor 2026 beta 2.1", "athanor2026beta2": "Athanor 2026 beta 2", "athanor2026beta1": "Athanor 2026 beta 1", "athanor_beta1": "Athanor 2026 beta 1", "arctic": "Arctic 2026", "hanatos2026": "Hanatos 2026", "hanatos2026vkdt": "Hanatos 2026"}
+FILE = {"hanatos2026vkdt": "hanatos2026"}   # tile file name; hanatos2026vkdt = the vkdt 2026 table read as a D65 reflectance table (src/hanatos2026vkdt_reflectance_xy_tc.toml)
+ICC = __import__("PIL.ImageCms", fromlist=["x"]).ImageCmsProfile(__import__("PIL.ImageCms", fromlist=["x"]).createProfile("sRGB")).tobytes()
 def opt(k, d): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def to_srgb(v):   # bake output: Rec.709 primaries, BT.1886 (2.4) -> sRGB encoding (same primaries)
     return colour.cctf_encoding(np.clip(v, 0, 1) ** 2.4, function="sRGB")
@@ -44,10 +46,10 @@ tiles = []
 for up in ups:
     T = np.asarray(S.bake(opt("--film", "kodak_portra_400_datasheet"), opt("--paper", "kodak_portra_endura"), up=up, n=n, ig=int(opt("--ig", "1")), igs=float(opt("--igs", "3")), bl=bl), float)
     im = Image.fromarray((np.clip(to_srgb(lookup(T, n, enc)), 0, 1) * 255).astype(np.uint8))
-    if "--tiles" in sys.argv: im.save(f"{opt('--tiles', '')}__{up}.jpg", quality=90)   # unlabelled
+    if "--tiles" in sys.argv: im.save(f"{opt('--tiles', '')}__{FILE.get(up, up)}.jpg", quality=92, subsampling=0, icc_profile=ICC)   # unlabelled
     if len(ups) > 1:
         d = ImageDraw.Draw(im); lab = NAMES.get(up, up); d.rectangle([0, 0, 8 + 7 * len(lab), 18], fill=(20, 20, 20)); d.text((4, 3), lab, fill=(240, 240, 240))
     tiles.append(np.asarray(im))
 gap = np.full((tiles[0].shape[0], 6, 3), 252, np.uint8); row = [tiles[0]]
 for t in tiles[1:]: row += [gap, t]
-Image.fromarray(np.concatenate(row, 1)).save(out); print("wrote", out)
+Image.fromarray(np.concatenate(row, 1)).save(out, quality=92, subsampling=0, icc_profile=ICC); print("wrote", out)

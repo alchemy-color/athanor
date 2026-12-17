@@ -7,8 +7,7 @@ usage: atlas.py film <table> <film profile> <relight D55|A|GE> <out.jpg>
 env: SPEKTRA_LUTS (spektrafilm's spectral_upsampling folder), SPEKTRA_WORK (for upsampler/public data), GE_SPECTRUM.
 
 Definitions (all maps on a regular CIE 1931 xy grid, 0.0025 step, inside the spectral locus; all tables are read at D65 scene
-chromaticities; Hanatos, indexed with a D55 white, after a Bradford adaptation D65 -> D55 as spektrafilm does, and its
-emission table divided by D55):
+chromaticities, Hanatos 2026 included: the vkdt 2026 table is a reflectance table for D65):
 - R: the table's spectrum at the cell, scaled to unit luminance (Y = 1 under D65).
 - E_k: film layer k exposure of R under the relight light L, relative to a perfect white (log2 E = 0 at white).
 - colour part: E_c = M . XYZ_L(R), M the 3x3 least-squares fit of the layer sensitivities x L onto the CIE CMFs x L;
@@ -47,8 +46,8 @@ def light(name):
 ADAPT = {"on": False}
 SC = {"E": None}   # scene illuminant of the characterization (D65; Hanatos: its own D55 white)   # Hanatos: indexed with a D55 white; lookups adapt D65 scene chromaticities to D55 (Bradford), as spektrafilm does
 def table(tid):
-    ADAPT["on"] = tid == "hanatos2026"
-    if tid == "hanatos2026": return np.load(f"{LU}/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float) / D55
+    ADAPT["on"] = False   # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table.
+    if tid == "hanatos2026": return np.load(f"{LU}/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float)
     return np.load(f"{LU}/{tid}_reflectance_xy_tc.npy").astype(float)
 
 def adapt_xy(xy):
@@ -211,8 +210,8 @@ def recover(T, S):   # measured spectra -> the table's spectrum at their scene-l
     XR = (R * SC["E"]) @ CMF; return R * (X.sum(1) / np.fmax(XR.sum(1), 1e-12))[:, None]
 
 def char_sheet(tid, out):
-    T = table(tid); ADAPT["on"] = False; SC["E"] = D55 if tid == "hanatos2026" else D65
-    wD65 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"] if tid != "hanatos2026" else colour.temperature.CCT_to_xy_CIE_D(5503)
+    T = table(tid); ADAPT["on"] = False; SC["E"] = D65
+    wD65 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]
     xs, ys, xy, ins = grid(0.004); step = xs[1] - xs[0]
     Rraw = sample(T, xy); R = unit(Rraw); R[~ins] = np.nan; d, hue = dfrac(xy)
     Xr = (R * SC["E"]) @ CMF; xyr = Xr[..., :2] / Xr.sum(-1, keepdims=True); dxy = np.linalg.norm(xyr - xy, axis=-1); dxy[~ins] = np.nan
@@ -220,12 +219,13 @@ def char_sheet(tid, out):
     dE = colour.delta_E(colour.XYZ_to_Lab(Xt, wD65), colour.XYZ_to_Lab(Xr2, wD65), method="CIE 2000"); dE[~ins] = np.nan
     fig = plt.figure(figsize=(24, 21)); gs = fig.add_gridspec(4, 4, hspace=0.32, wspace=0.22, top=0.95, bottom=0.04, left=0.04, right=0.98); A = lambda r, c: fig.add_subplot(gs[r, c])
     pal = plt.cm.tab10.colors
-    for c, (nm, S) in enumerate((("Forest (Morimoto leaves)", morimoto("leaf")), ("Skin (ISSA, held-out subjects)", issa_test(60)))):
+    for c, (nm, S) in enumerate((("Forest (Morimoto leaves, full-range records)", morimoto("leaf")), ("Skin (ISSA, held-out subjects; records end at 700 or 740 nm, drawn flat beyond)", issa_test(60)))):
+        S = S[S[:, WL > 740].max(1) > 0]   # 25 Morimoto records end at 730 nm and are stored as zero beyond it
         ax = A(0, c); Rc = recover(T, S); idx = np.linspace(0, len(S) - 1, min(len(S), 40)).astype(int)
         for i in idx: ax.plot(WL, S[i], color="0.8", lw=0.6)
         ax.plot(WL, S.mean(0), "k", lw=2, label="measured (mean)"); ax.plot(WL, Rc.mean(0), color=pal[0], lw=2, label="recovered (LUT, mean)")
         for j, i in enumerate(idx[:5]): ax.plot(WL, Rc[i], color=pal[j + 1], lw=0.9)
-        ax.set_title(f"{nm}: measured vs recovered reflectance", fontsize=9); ax.set_xlabel("wavelength (nm)", fontsize=8); ax.legend(fontsize=7)
+        ax.set_title(f"{nm}\nmeasured vs recovered reflectance", fontsize=8); ax.set_xlabel("wavelength (nm)", fontsize=8); ax.legend(fontsize=7)
     rgb = np.clip(colour.XYZ_to_sRGB(np.nan_to_num(Xr2), illuminant=wD65), 0, 1); rd, ok = to_disp(rgb, xs, ys); rd[~ok] = 0.15
     ax = A(0, 2); ax.imshow(rd, origin="lower"); outlines(ax); ax.set_xticks([]); ax.set_yticks([])
     hb = np.arange(0, 360, 45.0); dv = np.stack([np.cos(np.radians(hb)), np.sin(np.radians(hb))], 1)
@@ -238,7 +238,7 @@ def char_sheet(tid, out):
     uv = np.nansum((R * SC["E"])[..., (WL >= 380) & (WL <= 410)], -1) * 5 / 100; nir = np.nansum((R * SC["E"])[..., WL >= 700], -1) * 5 / 100
     show(A(1, 0), uv, ins, xs, ys, "UV-tail reflected energy  sum R_unit E (380-410 nm, scene light)", cmap="Purples", fig=fig)
     show(A(1, 1), nir, ins, xs, ys, "NIR-tail reflected energy  sum R_unit E (700-780 nm, scene light; tables end at 780 nm)", cmap="Reds", fig=fig)
-    show(A(1, 2), dxy, ins, xs, ys, f"Chromaticity error |dxy| (median {np.nanmedian(dxy):.1e}, mean {np.nanmean(dxy):.1e})", cmap="inferno", norm=matplotlib.colors.Normalize(0, 0.02), fig=fig)
+    show(A(1, 2), dxy, ins, xs, ys, f"Chromaticity error |dxy| on a 0.004 xy lattice, cubic lookup (median {np.nanmedian(dxy):.1e}, mean {np.nanmean(dxy):.1e})", cmap="inferno", norm=matplotlib.colors.Normalize(0, 0.02), fig=fig)
     show(A(1, 3), dE, ins, xs, ys, f"CIELAB dE00 of recovered colour (median {np.nanmedian(dE):.2f}, mean {np.nanmean(dE):.2f})", cmap="inferno", norm=matplotlib.colors.Normalize(0, 10), fig=fig)
     ax = A(2, 0); Rw = unit(sample(T, W[None, None])[0])[0]
     for k, (P, cc) in enumerate(zip(P2020, ("r", "g", "b"))):
@@ -255,8 +255,8 @@ def char_sheet(tid, out):
     ax = A(2, 3); dist = np.linalg.norm(xy - W, axis=-1); ax.scatter(dist[ins], dxy[ins], s=1, alpha=0.4); ax.set_xlim(0, 0.35); ax.set_title("Chromaticity error vs colour saturation (xy distance from white)", fontsize=9); ax.set_xlabel("saturation", fontsize=8)
     if tid.startswith("athanor"):
         wmap = prior_maps(xy, ins)
-        show(A(3, 0), wmap[0], ins, xs, ys, "Prior weight: skin - vegetation share of the 80 nearest training spectra (%)", cmap="RdBu_r", norm=TwoSlopeNorm(0, -100, 100), fig=fig)
-        show(A(3, 1), wmap[1], ins, xs, ys, "Prior weight: natural - chart (artificial) share (%)", cmap="RdBu_r", norm=TwoSlopeNorm(0, -100, 100), fig=fig)
+        show(A(3, 0), wmap[0], ins, xs, ys, "Training data near each cell (beta sets): skin - vegetation share of the 80 nearest spectra (%)", cmap="RdBu_r", norm=TwoSlopeNorm(0, -100, 100), fig=fig)
+        show(A(3, 1), wmap[1], ins, xs, ys, "Training data near each cell (beta sets): natural - chart share of the 80 nearest spectra (%)", cmap="RdBu_r", norm=TwoSlopeNorm(0, -100, 100), fig=fig)
     else:
         for c in (0, 1):
             ax = A(3, c); ax.axis("off"); ax.text(0.5, 0.5, "prior-weight maps: not available for this table\n(its training data and weights are not published)", ha="center", va="center", fontsize=9)
@@ -269,7 +269,7 @@ def char_sheet(tid, out):
     a1.set_title("Per-spectrum RMS reflectance error by source (relative, brightness factored out)", fontsize=9); a1.set_ylim(0, 0.6)
     a2.set_title("Per-spectrum chromaticity error |dxy| by source", fontsize=9)
     for a in (a1, a2): a.set_xlim(0, 0.35); a.set_xlabel("saturation (xy distance from white)", fontsize=8); a.legend(fontsize=6); a.grid(alpha=0.3)
-    fig.suptitle(f"{NAMES.get(tid, tid)} spectral-upsampling table - characterization: reflectance recovered under a {'D55 (its own white)' if tid == 'hanatos2026' else 'D65'} scene white (380-780 nm)", fontsize=13, y=0.985)
+    fig.suptitle(f"{NAMES.get(tid, tid)} spectral-upsampling table - characterization: reflectance recovered under a D65 scene white (380-780 nm)", fontsize=13, y=0.985)
     fig.savefig(out, dpi=80, bbox_inches="tight", pil_kwargs={"quality": 85}); plt.close(fig)
 
 def issa_test(n):
@@ -279,7 +279,7 @@ def issa_test(n):
 
 def sources():
     z = np.load(f"{WK}/upsampler/public/public_spectra.npz")
-    return {"munsell_uef": z["munsell_uef"], "natural_uef": z["natural_uef"], "morimoto": z["natural_morimoto"], "skin_nist": z["skin_nist"], "skin_issa (held out)": issa_test(500)}
+    return {"Munsell (UEF)": z["munsell_uef"], "Natural objects (UEF)": z["natural_uef"], "Natural objects (Morimoto)": z["natural_morimoto"], "NIST skin": z["skin_nist"], "ISSA skin, held-out subjects": issa_test(500)}
 
 def prior_maps(xy, ins):
     from scipy.spatial import cKDTree

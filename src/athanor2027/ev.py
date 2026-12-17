@@ -34,7 +34,7 @@ def tcb(S):
     X = (S * D65) @ cm / (D65 @ cm)[1]; rgb = colour.XYZ_to_RGB(X, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"]); return rgb
 def recon(T, S, hanatos=False):
     rgb = tcb(S)
-    if hanatos: tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); return np.clip(apply_lut_cubic_2d(T, tc)[0] * b[0][:, None] / D55, 0, None)
+    # hanatos: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table. The flag is kept for callers and no longer changes the reading.
     tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); return np.clip(apply_lut_cubic_2d(T, tc)[0] * b[0][:, None], 0, None)
 def e2(S, R, L):   # per-spectrum mean square log2 exposure error over 5 films x 3 layers
     return np.mean([np.log2(np.maximum((R * L) @ Sf, 1e-12) / np.maximum((S * L) @ Sf, 1e-12)) ** 2 for Sf in SF], axis=(0, 2))
@@ -46,7 +46,7 @@ _ref = None
 def refs():
     global _ref
     if _ref is None:
-        f = A27 + "/ref_errs.npy"
+        f = A27 + "/ref_errs_v2.npy"   # v2: Hanatos 2026 read as a D65 reflectance table
         if not os.path.exists(f):
             np.save(f, {"arctic": errs(load("arctic2026beta04")), "hanatos": errs(np.load(LU + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), True),
                         "b21": errs(load("athanor2026beta2_1"))}, allow_pickle=True)

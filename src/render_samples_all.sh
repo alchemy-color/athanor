@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Render every image sample and comparator frame (README section 7, docs/compare.html): Kodak UltraMax 400 (datasheet
+# Render every image sample and comparator frame (README section 5.3, docs/compare.html): Kodak UltraMax 400 (datasheet
 # build) on Kodak Portra Endura, three upsamplers side by side into figures/samples/<id>.jpg and one unlabelled tile per
 # upsampler into docs/img/<id>__<upsampler>.jpg.
 # usage: render_samples_all.sh [athanor table id] [samples dir] [3-up dir] [tiles dir] [upsamplers]
@@ -8,7 +8,7 @@
 # gamut compression strength 1. Portraits 5 and 6 are 2:3 crops of landscape stills.
 # env: PY, SPEKTRA_PROJECT (tools/ and samples/)
 cd "$(dirname "$0")/.."; R=$PWD; PY=${PY:-python}
-A=${1:-athanor2027}; S=${2:-$SPEKTRA_PROJECT/samples}; F=${3:-$R/figures/samples}; T=${4:-$R/docs/img}; U=${5:-hanatos2026,arctic,$A}
+A=${1:-athanor2027}; S=${2:-$SPEKTRA_PROJECT/samples}; F=${3:-$R/figures/samples}; T=${4:-$R/docs/img}; U=${5:-hanatos2026vkdt,arctic,$A}
 mkdir -p "$F" "$T"
 r(){ $PY -W ignore src/render_photos.py "$F/$1.jpg" "$S/$2" --input $3 --wb 0 ${=4} --width ${5:-960} --film kodak_ultra_max_400_datasheet --paper kodak_portra_endura --ups $U --tiles "$T/$1" 2>&1 | tail -1; }
 r various_greens_sky "various greens + sky.tif" slog3 "--ev 0.5"

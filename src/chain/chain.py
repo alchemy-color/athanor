@@ -84,9 +84,9 @@ if os.environ.get("MATRIX_CHART"):   # 2026-11-30: cross-validated matrix, fitte
 rgb = colour.XYZ_to_RGB(camraw @ M, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
 print(f"   (camera matrix fit dE-free check: grey rgb {np.round(rgb[grey], 3).tolist()})")
 for m in methods:
-    if m == "hanatos2026":   # 2026-11-30: the vkdt 2026 emission table, read with a D55 white like hanatos2025
-        tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); from spektrafilm.model.illuminants import standard_illuminant
-        Rh = apply_lut_cubic_2d(np.load(os.path.dirname(su.__file__).replace("utils", "data/luts/spectral_upsampling") + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), tc)[0] * b[0][:, None] / np.asarray(standard_illuminant("D55")[:], float)
+    if m == "hanatos2026":   # the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table.
+        tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65")
+        Rh = apply_lut_cubic_2d(np.load(os.path.dirname(su.__file__).replace("utils", "data/luts/spectral_upsampling") + "/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float), tc)[0] * b[0][:, None]
     elif m == "hanatos2025":
         tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); spec = apply_lut_cubic_2d(su.HANATOS2025_SPECTRA_LUT, tc)[0] * b[0][:, None]
         from spektrafilm.model.illuminants import standard_illuminant

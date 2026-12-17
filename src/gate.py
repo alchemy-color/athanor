@@ -4,7 +4,7 @@ exposures under D65, white-normalised, log2. Film colour plane: a = r - g, b = (
   sky   : mean film chroma of 5 sky blues (beta 1 sits between Arctic and Hanatos; keep it there)
   gy    : film hue span (deg) from sRGB yellow (60) to green (120), S 0.85 V 0.8; min step between 10-deg inputs
   red   : mean film hue of crimson / rose reds (hues 340-350, S 0.8-1); lower = toward magenta (Hanatos: -7 deg at 340)
-usage: gate.py <table id> [...]   (ids as in SPEKTRA_LUTS; hanatos2026vkdt_irradiance read with D55 like bench_final)"""
+usage: gate.py <table id> [...]   (ids as in SPEKTRA_LUTS; hanatos2026vkdt_irradiance is read as a D65 reflectance table, like bench_final)"""
 import os, sys, colorsys, numpy as np, colour, warnings; warnings.filterwarnings("ignore")
 from spektrafilm.utils import spectral_upsampling as su
 from spektrafilm.utils.fast_interp_lut import apply_lut_cubic_2d
@@ -18,8 +18,7 @@ def to2020(rgb): return colour.RGB_to_RGB(rgb, colour.RGB_COLOURSPACES["sRGB"], 
 def film(tid, srgb):
     T = np.load(f"{LU}/{tid}_reflectance_xy_tc.npy" if os.path.exists(f"{LU}/{tid}_reflectance_xy_tc.npy") else f"{LU}/{tid}_xy_tc.npy").astype(float)
     rgb = to2020(np.vstack([lin(srgb), [[1, 1, 1]]]))
-    if tid.startswith("hanatos"): tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); R = apply_lut_cubic_2d(T, tc)[0] * b[0][:, None] / D55
-    else: tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); R = apply_lut_cubic_2d(T, tc)[0] * b[0][:, None]
+    if True: tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); R = apply_lut_cubic_2d(T, tc)[0] * b[0][:, None]
     E = np.log2(np.maximum((R * D65) @ SF, 1e-12)); E = E[:-1] - E[-1]
     a, bb = E[:, 0] - E[:, 1], (E[:, 0] + E[:, 1]) / 2 - E[:, 2]; return np.hypot(a, bb), np.degrees(np.arctan2(bb, a))
 SKY = [(0.53, 0.70, 0.92), (0.40, 0.60, 0.90), (0.62, 0.76, 0.93), (0.30, 0.52, 0.85), (0.47, 0.66, 0.86)]

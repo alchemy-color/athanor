@@ -9,7 +9,9 @@ authors:
     affiliation: "Alchemy Color"
 repository-code: "https://github.com/alchemy-color/athanor"
 url: "https://alchemy-color.github.io/athanor/compare.html"
-license: "GPL-3.0-or-later"
+license:
+  - GPL-3.0-or-later
+  - CC-BY-SA-4.0
 keywords:
   - spectral upsampling
   - reflectance reconstruction

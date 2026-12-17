@@ -7,7 +7,7 @@ pp = load_profile("kodak_portra_400_datasheet"); Sf = 10 ** np.nan_to_num(np.asa
 E = colour.SDS_ILLUMINANTS["D65"].copy().align(colour.SpectralShape(380, 780, 5)).values
 V = os.environ.get("SPEKTRA_LUTS", "luts") + "/"
 for tid in sys.argv[1:]:
-    p = V + f"{tid}_reflectance_xy_tc.npy"; p = p if os.path.exists(p) else (os.environ.get("SPEKTRA_WORK", ".") + f"/upsampler/{tid}_reflectance_xy_tc.npy")
+    p = V + f"{tid}_reflectance_xy_tc.npy"; p = p if os.path.exists(p) else V + f"{tid}_xy_tc.npy"; p = p if os.path.exists(p) else (os.environ.get("SPEKTRA_WORK", ".") + f"/upsampler/{tid}_reflectance_xy_tc.npy")
     T = np.load(p).astype(float); n = T.shape[0]; g = np.linspace(0, 1, n)
     tc = np.stack(np.meshgrid(g, g, indexing="ij"), -1).reshape(-1, 2); xy = su._quad2tri(tc).reshape(n, n, 2)
     ok = (xy[..., 0] + xy[..., 1] <= 1) & (T.max(-1) > 0)

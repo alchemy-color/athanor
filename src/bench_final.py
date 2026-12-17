@@ -1,6 +1,6 @@
 """Benchmark: Athanor 2026 beta 1 vs Hanatos 2026 (vkdt) vs Arctic 2026 (beta 04) on measured reflectance spectra.
 Each spectrum -> its linear BT.2020 RGB under D65 -> each upsampler as spektrafilm uses it (Hanatos: emission table read
-with a D55 white, divided by D55; Arctic / Athanor: reflectance tables, D65) -> layer exposures of 5 films (Portra 400,
+as a reflectance table under D65, like Arctic / Athanor; see recon) -> layer exposures of 5 films (Portra 400,
 Gold 200 [datasheet builds], Vision3 500T, Vision3 250D, Velvia 50) under D65 and under a measured 2,580 K tungsten bulb.
 Error: rms over spectra, films and layers of log2(exposure_reconstructed / exposure_true), in stops. 95 % intervals:
 bootstrap over spectra (1,000 resamples). usage: bench_final.py  (env: SPEKTRA_WORK, SPEKTRA_LUTS, GE_SPECTRUM;
@@ -25,8 +25,7 @@ for _e in [x for x in os.environ.get("BENCH_TABLES", "").split(",") if x]: T[_e]
 if os.environ.get("BENCH_ONLY"): T = {k: v for k, v in T.items() if k in os.environ["BENCH_ONLY"].split(",")}
 def recon(name, S):
     X = (S * D65) @ cm / (D65 @ cm)[1]; rgb = colour.XYZ_to_RGB(X, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
-    if name.startswith("Hanatos"):
-        tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55"); return apply_lut_cubic_2d(T[name], tc)[0] * b[0][:, None] / D55
+    # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table.
     tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); return apply_lut_cubic_2d(T[name], tc)[0] * b[0][:, None]
 def per_spectrum_sq(S, R, L):
     return np.mean([np.log2(np.maximum((R * L) @ Sf, 1e-12) / np.maximum((S * L) @ Sf, 1e-12)) ** 2 for Sf in SF], axis=(0, 2))

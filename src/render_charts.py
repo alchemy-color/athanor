@@ -8,12 +8,12 @@ CHARTS = [  # (title, file pattern, use in Athanor, layout)
     # layouts, checked against the author's film photographs of the charts (HR-1, DT2, SG) and the files' own row counts:
     #   names: letters = columns, numbers = rows (1 at top); names_t: letters = rows; id10: SAMPLE_ID = (column-1)*10 + row;
     #   video: measurement order, 7 rows x 10 columns, column by column; passport: 26 creative patches (3 measured columns) + Classic 24 (6 x 4)
-    ("Superchroma HR-1, 1,131 patches", "HR-1/*Patch-Reader_2024-02-26_15h55_M0.txt", "training (colours)", "names"),
-    ("X-Rite ColorChecker SG, 140 patches", "SG/ColorChecker SG_Patch-Reader_2024-02-27_19h42_M0.txt", "training; its 6 Classic greys are the grey reference", "id10"),
-    ("CMP DT2, 522 patches", "CMP DT2/*.txt", "measured; left out (lowered cross-validated accuracy)", "names_t"),
-    ("X-Rite ColorChecker Video, 70 patches", "Video/*_M0.txt", "measured; left out (duplicates HR-1 / SG colours)", "video"),
-    ("X-Rite ColorChecker Passport, 50 patches", "Passport/*_20h15_M0.txt", "measured; left out (lowered cross-validated accuracy). Left: the 26 creative-enhancement patches in measured columns; right: the Classic 24", "passport"),
-    ("IT8.7 (R190808), 288 patches", "IT8.7/IT8.7_R190808D55_M0_Patch-Reader_2024-03-13_22h42_M0_Lumariver.txt", "measured; left out (photographic dyes, not natural surfaces)", "names")]
+    ("Superchroma HR-1, 1,131 patches", "HR-1/*Patch-Reader_2024-02-26_15h55_M0.txt", "533 spectra in training (near-neutrals removed, the rest pooled)", "names"),
+    ("X-Rite ColorChecker SG, 140 patches", "SG/ColorChecker SG_Patch-Reader_2024-02-27_19h42_M0.txt", "87 in training (81 colours + the 6 Classic greys, which are also the grey reference of the film-frame test)", "id10"),
+    ("CMP DT2, 522 patches", "CMP DT2/*.txt", "246 in training from Athanor 2027 (left out of the 2026 betas)", "names_t"),
+    ("X-Rite ColorChecker Video, 70 patches", "Video/*_M0.txt", "17 in training from Athanor 2027 (left out of the 2026 betas)", "video"),
+    ("X-Rite ColorChecker Passport, 50 patches", "Passport/*_20h15_M0.txt", "30 in training from Athanor 2027 (left out of the 2026 betas). Left: the 26 creative-enhancement patches in measured columns; right: the Classic 24", "passport"),
+    ("IT8.7 (R190808), 288 patches", "IT8.7/IT8.7_R190808D55_M0_Patch-Reader_2024-03-13_22h42_M0_Lumariver.txt", "measured; left out (photographic dyes; it raised the cross-validated SG error)", "names")]
 sh = colour.SpectralShape(380, 780, 5); WL = np.arange(380, 781, 5.0); cm = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(sh).values
 D50 = colour.SDS_ILLUMINANTS["D50"].copy().align(sh).values; wD50 = colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D50"]
 def read(path):
@@ -58,5 +58,5 @@ import textwrap
 fig, axs = plt.subplots(3, 2, figsize=(11, 13), facecolor="#fcfcfb")
 for ax, (title, use, img) in zip(axs.ravel(), tiles):
     ax.imshow(img, interpolation="nearest"); ax.set_axis_off(); ax.set_title(title + "\n" + textwrap.fill(use, 60), fontsize=9, color="#1f1f1e", loc="left")
-fig.suptitle("Charts measured with an X-Rite i1Pro 3 (M0), rendered from the measured spectra (sRGB, D50)", x=0.01, ha="left", fontsize=11, color="#1f1f1e")
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "..", "charts.png"), dpi=150, facecolor="#fcfcfb"); print("written", [t[0] for t in tiles])
+fig.suptitle("Charts measured with an X-Rite i1Pro 3 (M0), rendered from the measured spectra (sRGB; D50 adapted to D65).\nThe custom chart (150 spectra in training from Athanor 2027) is not shown.", x=0.01, ha="left", fontsize=11, color="#1f1f1e")
+fig.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(os.path.join(OUT, "..", "charts.png"), dpi=150, facecolor="#fcfcfb"); print("written", [t[0] for t in tiles])

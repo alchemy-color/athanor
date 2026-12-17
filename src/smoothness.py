@@ -41,7 +41,7 @@ xyz = np.stack([P[:, 0], P[:, 1], 1 - P.sum(1)], -1) / np.fmax(P[:, 1:2], 1e-6) 
 res = {}; maps = {}
 for tid, lab in TABLES:
     T = np.load(V + tid + "_xy_tc.npy").astype(float); han = tid.startswith("hanatos")
-    tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D55" if han else "D65"); R = np.clip(apply_lut_cubic_2d(T, tc)[0] * b[0][:, None] / (D55 if han else 1.0), 1e-9, None)
+    tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); R = np.clip(apply_lut_cubic_2d(T, tc)[0] * b[0][:, None], 1e-9, None)   # all four are D65 reflectance tables
     rip = 0; cur = 0
     for Sf in SF:
         e = np.log2(np.maximum((R * D65) @ Sf, 1e-12)).reshape(X.shape + (3,)) * 1000; r_ = 0; c_ = 0
