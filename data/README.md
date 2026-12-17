@@ -13,6 +13,9 @@
 - `film_patches/*.npz`: per-patch camera-raw densities from the scanned negatives, registered to the charts (no images).
 - `film_spectra/`: i1Pro readings through two negatives (Gold 200, Portra 400) and of the iPad primaries (its own README).
 - `results/bench_final.npy`: per-spectrum errors of the spectral benchmark (`src/bench_final.py`).
+- `results/crossval_2026-12-17.txt`: frame test with the camera matrix fitted in sample and on the other chart, and the
+  iPad backlight check (label, frame, variant, registration, film-model error, then Hanatos 2026, Arctic 2026,
+  beta 2.1, Athanor 2027; rms D against the measured-spectra path).
 
 ## Film profile used for the image samples (included)
 - `media/kodak_ultra_max_400_datasheet.json`: Kodak UltraMax 400, a spektrafilm profile built by the author from Kodak's

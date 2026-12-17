@@ -25,7 +25,7 @@ for _e in [x for x in os.environ.get("BENCH_TABLES", "").split(",") if x]: T[_e]
 if os.environ.get("BENCH_ONLY"): T = {k: v for k, v in T.items() if k in os.environ["BENCH_ONLY"].split(",")}
 def recon(name, S):
     X = (S * D65) @ cm / (D65 @ cm)[1]; rgb = colour.XYZ_to_RGB(X, colour.RGB_COLOURSPACES["ITU-R BT.2020"], illuminant=colour.CCS_ILLUMINANTS["CIE 1931 2 Degree Standard Observer"]["D65"])
-    # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table.
+    # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-17 it was read here as an emission table, like the 2025 table.
     tc, b = su._rgb_to_tc_b(rgb[None], "ITU-R BT.2020", False, "D65"); return apply_lut_cubic_2d(T[name], tc)[0] * b[0][:, None]
 def per_spectrum_sq(S, R, L):
     return np.mean([np.log2(np.maximum((R * L) @ Sf, 1e-12) / np.maximum((S * L) @ Sf, 1e-12)) ** 2 for Sf in SF], axis=(0, 2))

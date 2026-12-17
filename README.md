@@ -16,7 +16,7 @@ from fitting: spectral sets used for fitting are scored held out, and the author
 Gold 200, Portra 400, UltraMax 400, CineStill 50D / 400D / 800T, Ektachrome E100) enter no fit at all; they set the conditions of a second test, in which each table's spectra and the
 measured spectra are sent through the same film simulation and compared.
 
-**New to spectral upsampling?** Start with the explainer: [What is a spectral upsampler? (PDF, 15 pages)](docs/what-is-a-spectral-upsampler.pdf), from the idea with no colour science to the formulas, and how this project came about.
+**New to spectral upsampling?** Start with the explainer: [What is a spectral upsampler? (PDF, 16 pages)](docs/what-is-a-spectral-upsampler.pdf), from the idea with no colour science to the formulas, and how this project came about.
 
 **Use it now.** Athanor is available in [Negs](https://getnegs.com), a film-development app built on spektrafilm:
 in the browser at [getnegs.com/try](https://getnegs.com/try/) (nothing to install) and as a desktop app for macOS,
@@ -50,7 +50,7 @@ is as smooth as Hanatos 2026 from cell to cell (roughness 2.9 against 3.1 milli-
 less fine ripple there, and Athanor 2027 the least over the sRGB, P3 and BT.2020 regions (section 5.1). On the film
 frames it is lowest or tied on all 18, although all three tables lie within the film model's own error there.
 
-**Correction, 2026-12-18.** Until this date the Hanatos 2026 table was read here as an emission table with a D55 white,
+**Correction, 2026-12-17.** Until this date the Hanatos 2026 table was read here as an emission table with a D55 white,
 like spektrafilm's Hanatos 2025 table. The table this project built from vkdt's 2026 tool is in fact a reflectance table
 for D65 (section 1), and the wrong reading made Hanatos 2026 look worse than it is (skin 0.146 instead of 0.080 stops).
 Every Hanatos 2026 number, atlas sheet and render here was recomputed; details in [CHANGELOG.md](CHANGELOG.md).
@@ -332,10 +332,13 @@ no conversion to Status M is needed. A Bayer sensor is itself a three-band instr
   projected image. Weighted by the A7 IV sensitivities, the spectra predict the camera-raw densities to
   0.016 / 0.015 / 0.013 D rms (R / G / B, after one offset per channel of +0.01 / −0.01 / −0.03 D), with unit slope:
   comparable to the repeatability of a good densitometer.
-- **The ranking did not change with a different backlight and narrower bands.** One Portra 400 negative was also read
-  with an iPad screen as backlight, one primary at a time (red, green, blue, each measured with the i1Pro): narrower
-  bands, nearer to a densitometer's. The upsampler ranking was the same with LED or iPad backlight (run with beta 2.1 and
-  the earlier reading of Hanatos 2026; not rerun).
+- **The ranking did not change with a different backlight.** One Gold 200 negative (SG, +1 EV) was also scanned with
+  an iPad screen as backlight. Against the measured-spectra path the upsamplers read 0.031 / 0.020 / 0.019 / 0.019 D
+  (Hanatos 2026 / Arctic 2026 / beta 2.1 / Athanor 2027) with the iPad white as the modelled backlight, and
+  0.026 / 0.016 / 0.015 / 0.015 D on the LED scan of the +1 EV SG frame of the same roll: the same order (rerun 2026-12-17).
+- **Narrower bands check the film model.** One Portra 400 negative was read with the iPad showing one primary at a time
+  (red, green, blue, each measured with the i1Pro): narrower bands, nearer to a densitometer's. No upsampler is involved
+  in that reading; its result is in section 5.
 
 Limits: three bands per light, not a spectrum; flare on very dense negatives has not been tested; the spectrophotometer
 check covers one frame of one film. The readings are in `data/film_spectra/`.
@@ -514,19 +517,21 @@ model read the same way (y), in D.*
 the spectra of the chart being evaluated; it is now also fitted on the other chart (SG ↔ HR-1, same camera, light and
 white balance) and applied out of sample. Mean rms density vs the measured-spectra path, well-registered frames:
 
-| Frames | Matrix | Hanatos 2026 (earlier reading ʲ) | Arctic 2026 | Athanor 2026 beta 2.1 |
-|---|---|---|---|---|
-| HR-1: Portra 400, UltraMax 400 (LED), CineStill 800T (tungsten), 8 frames | in-sample | 0.051 | 0.055 | 0.049 |
-| | other chart | 0.051 | 0.062 | 0.052 |
-| SG: Gold 200 daylight, 4 frames | in-sample | 0.042 | 0.025 | 0.022 |
-| | other chart | 0.049 | 0.025 | 0.026 |
+| Frames (+1 EV, as in the table above) | Matrix | Hanatos 2026 | Arctic 2026 | Athanor 2026 beta 2.1 | Athanor 2027 |
+|---|---|---|---|---|---|
+| HR-1: Portra 400, Gold 200, CineStill 50D (LED), CineStill 800T (tungsten), 4 frames | in-sample | 0.052 | 0.049 | 0.044 | 0.046 |
+| | other chart | 0.055 | 0.056 | 0.047 | 0.049 |
+| SG: Portra 400, Gold 200 (LED, 2 daylight), CineStill 400D, 50D, 800T, UltraMax 400, 8 frames | in-sample | 0.041 | 0.034 | 0.033 | 0.032 |
+| | other chart | 0.043 | 0.036 | 0.035 | 0.035 |
 
-ʲ This check was run on 2026-11-30 with beta 2.1 and with Hanatos 2026 read as an emission table (see the correction
-at the top); it was not rerun. In the main table above the corrected reading moves Hanatos by +0.002 D on average.
+Rerun on 2026-12-17 with the corrected reading of Hanatos 2026 and with Athanor 2027, on the SG and HR-1 negatives of
+the frame table (the CineStill 400D HR-1 frame, whose registration failed, is left out; results in
+`data/results/crossval_2026-12-17.txt`). The first run (2026-11-30, a different choice of frames, beta 2.1) led to the same conclusion.
 
-An out-of-sample matrix raises the errors by up to 0.01 D. On the HR-1 frames Athanor and Hanatos are then equal
-within 0.001 D; on the SG frames Athanor and Arctic are. The frame test therefore does not separate the tables reliably;
-the spectral metric, which involves no camera, matrix or chromatic adaptation, is the primary comparison.
+An out-of-sample matrix raises the errors by 0.003 D on average and by up to 0.016 D on one frame. The order of the
+tables is kept, but the two Athanor tables stay within 0.002 D of each other and the gap to Arctic on the SG frames is
+0.001–0.002 D. The frame test therefore does not separate the tables reliably; the spectral metric, which involves no
+camera, matrix or chromatic adaptation, is the primary comparison.
 
 *Scope of the frame test.* The chromatic adaptation (CAT16) in the frame test models a white-balanced camera workflow,
 not physical relighting of the scene; the spectral metric relights physically. Camera RGB density is a three-channel
@@ -723,7 +728,7 @@ These samples illustrate the measured differences; they are not a perceptual stu
 - **Hanatos 2026 is this project's build, not a release.** It was made with vkdt's 2026 tool and spektrafilm's table
   code and is read as a D65 reflectance table, which is how its spectra reproduce their colours (section 1); its author
   may apply the method differently. spektrafilm applies its Hanatos 2025 table with a D55 white and a per-film
-  adaptation, which the spectral metric does not use. Until 2026-12-18 the 2026 table was misread here (see the
+  adaptation, which the spectral metric does not use. Until 2026-12-17 the 2026 table was misread here (see the
   correction at the top).
 - **Arctic's training data is not documented here.** Its scores may include sets it was trained on.
 - **Some of Athanor's numbers are in-sample.** The SG, HR-1 and CMP film frames use charts in Athanor's training data,
@@ -749,9 +754,9 @@ These samples illustrate the measured differences; they are not a perceptual stu
   set and light, and also passes the release criterion (`hold.py … xb=1`).
 - **The eye check was the author's alone:** the candidate was approved on real frames (foliage and skin) by one viewer.
 - **The UEF sets are excluded for licence reasons** and serve as tests only. The UEF natural set covers 400–700 nm (the
-  rest is extended flat here) and its 400–410 nm readings look faulty; over 420–700 nm beta 2.1 scored 0.089 against
-  Arctic's 0.108 where the full-range figures read 0.243 against 0.223 (not rerun for 2027), so that row should be read
-  with care.
+  rest is extended flat here) and its 400–410 nm readings look faulty; with the exposures integrated over 420–700 nm only,
+  Athanor 2027 scores 0.081 against Arctic's 0.108 and Hanatos's 0.113 (beta 2.1: 0.089), where the full-range figures
+  read 0.237 against 0.223 and 0.283, so that row should be read with care.
 - **The layer balance of the datasheet Portra 400 profile is uncertain.** The film-model error against the scans depends
   on the light the three layers are assumed to be balanced for (figure below, from the beta 1 evaluation): the tungsten
   frames fit best near 4,000–4,500 K and the LED frames near 5,500 K, and the two curves cross at about 5,400 K. This is

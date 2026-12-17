@@ -6,7 +6,7 @@ BG, INK, MUTED, GRID = "#fcfcfb", "#1f1f1e", "#6b6a64", "#e4e3de"; C = ["#2a78d6
 plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG, "axes.edgecolor": GRID, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
 # 1 benchmark: values from bench_final.py (D65; 95 % bootstrap intervals) and, for Athanor's training sets, held-out estimates (heldout_clean.py; no interval)
 sets = ["ISSA skin (held-out subjects)", "NIST skin", "Munsell (UEF)", "Natural objects (UEF)", "Natural objects (Morimoto)", "ColorChecker SG colours"]
-vals = {"Hanatos 2026": ([0.080, 0.080, 0.201, 0.283, 0.291, 0.329], [(0.078, 0.081), (0.077, 0.084), (0.192, 0.210), (0.255, 0.308), (0.267, 0.315), (0.278, 0.379)]),   # read as a D65 reflectance table (2026-12-18)
+vals = {"Hanatos 2026": ([0.080, 0.080, 0.201, 0.283, 0.291, 0.329], [(0.078, 0.081), (0.077, 0.084), (0.192, 0.210), (0.255, 0.308), (0.267, 0.315), (0.278, 0.379)]),   # read as a D65 reflectance table (2026-12-17)
         "Arctic 2026": ([0.063, 0.044, 0.100, 0.223, 0.193, 0.183], [(0.061, 0.065), (0.039, 0.049), (0.095, 0.104), (0.201, 0.244), (0.178, 0.209), (0.157, 0.208)]),
         "Athanor 2026 beta 2.1": ([0.021, 0.020, 0.112, 0.243, 0.190, 0.113], [(0.020, 0.022), None, (0.108, 0.116), (0.219, 0.267), None, None]),
         "Athanor 2027": ([0.023, 0.026, 0.102, 0.237, 0.176, 0.122], [(0.021, 0.024), (0.024, 0.029), (0.098, 0.105), (0.214, 0.261), (0.163, 0.188), (0.100, 0.143)])}   # src/athanor2027/hold.py (NIST, Morimoto held out; SG 10-fold CV)

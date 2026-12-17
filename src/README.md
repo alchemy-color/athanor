@@ -45,6 +45,7 @@ docstring). Every script starts with a docstring giving its usage.
 | `sample_stats.py` | Colour statistics of the image samples on the same pixels of each render (hue, chroma, spread); writes the comparator's "what to look for" lines and `docs/sample_stats.json`. |
 | `interp10.py` | Effect of bringing the i1Pro's 10 nm readings to 5 nm (linear against cubic / PCHIP) on film exposures. |
 | `smoothness.py` | Smoothness on a uniform xy lattice through the cubic lookup, five films: ripple, curvature, spectral jaggedness by region (`figures/smoothness.png`, `.json`). |
+| `backlight_figure.py` | Draws `figures/backlight_check.png` from the iPad primaries and `data/results/crossval_2026-12-17.txt`. |
 | `atlas.py`, `atlas_all.sh` | Atlas sheets and their metrics (`docs/atlas/<version>/`). |
 | `chain/` | Film-frame test: simulated chart → camera → upsampler → film → scan, against the author's scanned negatives (`chain.py`, `eval_all.py`, `chart_extract.py`, `negative_chart_density.py`, `arctic_upsampling.py`). |
 

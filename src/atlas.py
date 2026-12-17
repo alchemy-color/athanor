@@ -46,7 +46,7 @@ def light(name):
 ADAPT = {"on": False}
 SC = {"E": None}   # scene illuminant of the characterization (D65; Hanatos: its own D55 white)   # Hanatos: indexed with a D55 white; lookups adapt D65 scene chromaticities to D55 (Bradford), as spektrafilm does
 def table(tid):
-    ADAPT["on"] = False   # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-18 it was read here as an emission table, like the 2025 table.
+    ADAPT["on"] = False   # Hanatos 2026: the vkdt 2026 table is a reflectance table for D65: T x D65 has the cell's chromaticity (in-locus mean |dxy| 0.005; as an emission table read with D55 it is off by 0.02). Until 2026-12-17 it was read here as an emission table, like the 2025 table.
     if tid == "hanatos2026": return np.load(f"{LU}/hanatos2026vkdt_irradiance_xy_tc.npy").astype(float)
     return np.load(f"{LU}/{tid}_reflectance_xy_tc.npy").astype(float)
 

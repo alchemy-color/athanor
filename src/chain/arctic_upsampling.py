@@ -75,7 +75,7 @@ _H26 = {}
 def hanatos2026_tc_lut(sensitivity, reference_illuminant):
     """Hanatos 2026 (vkdt): raw-exposure table from the spectra table built by tools/build_hanatos2026.py, treated as
     emission spectra like Hanatos 2025 (no window / surface adaptation: those profile fits were made for the 2025 table).
-    NOTE 2026-12-18: that table is in fact a reflectance table for D65 (T x D65 has the cell's chromaticity), so this
+    NOTE 2026-12-17: that table is in fact a reflectance table for D65 (T x D65 has the cell's chromaticity), so this
     reading is wrong; nothing in this repository uses it any more (chain.py and render_photos.py read the table as
     reflectance). Kept unchanged as a copy of the project helper."""
     key = (sensitivity.tobytes(), reference_illuminant, repr(GAMUT))

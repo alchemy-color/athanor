@@ -1,6 +1,6 @@
 # Changelog
 
-## Correction and audit (2026-12-18)
+## Correction and audit (2026-12-17)
 - **Hanatos 2026 was misread; every Hanatos 2026 result is recomputed.** The table this project built from vkdt's 2026
   tool (`mkspectra`, vkdt commit a60d1c9, then spektrafilm's `compute_lut_spectra`) was read as an emission table with
   a D55 white and divided by D55, like spektrafilm's Hanatos 2025 table. It is a reflectance table for D65: spectrum ×
